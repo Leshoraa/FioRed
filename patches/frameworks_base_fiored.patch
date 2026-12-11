@@ -1,0 +1,1765 @@
+diff --git a/core/jni/android/graphics/Bitmap.cpp b/core/jni/android/graphics/Bitmap.cpp
+index 5a74a247..f6c7ac54 100755
+--- a/core/jni/android/graphics/Bitmap.cpp
++++ b/core/jni/android/graphics/Bitmap.cpp
+@@ -791,13 +791,13 @@ static jobject Bitmap_copy(JNIEnv* env, jobject, jlong srcHandle,
+                            jint dstConfigHandle, jboolean isMutable) {
+     SkBitmap src;
+     reinterpret_cast<BitmapWrapper*>(srcHandle)->getSkBitmap(&src);
+-    if (dstConfigHandle == GraphicsJNI::hardwareLegacyBitmapConfig()) {
++    /*if (dstConfigHandle == GraphicsJNI::hardwareLegacyBitmapConfig()) {
+         sk_sp<Bitmap> bitmap(Bitmap::allocateHardwareBitmap(src));
+         if (!bitmap.get()) {
+             return NULL;
+         }
+         return createBitmap(env, bitmap.release(), getPremulBitmapCreateFlags(isMutable));
+-    }
++    }*/
+ 
+     SkColorType dstCT = GraphicsJNI::legacyBitmapConfigToColorType(dstConfigHandle);
+     SkBitmap result;
+diff --git a/core/jni/android/graphics/BitmapFactory.cpp b/core/jni/android/graphics/BitmapFactory.cpp
+index 685fcaf1..8c500794 100644
+--- a/core/jni/android/graphics/BitmapFactory.cpp
++++ b/core/jni/android/graphics/BitmapFactory.cpp
+@@ -317,6 +317,41 @@ static jobject doDecode(JNIEnv* env, std::unique_ptr<SkStreamRewindable> stream,
+         scaledHeight = static_cast<int>(scaledHeight * scale + 0.5f);
+     }
+ 
++    /* TRONX2100 and RAWMAIN for MTK L861 fixes skewed display for hw bitmaps */
++    /* also needs to revert bitmap copy hw
++     * https://gitlab.bangl.de/crackling-dev/android_frameworks_base/commit/05126d151eb3caa85bd3a039cffb6e37940c3fa4 */
++    const int needsOffset = 32;
++    const int minScaleHandlesize = 16; // we do not handle smaller sizes needsOffset/2
++    if (isHardware && scaledWidth >= minScaleHandlesize && scaledHeight >= minScaleHandlesize) {
++        int rx = scaledWidth % needsOffset;
++        int ry = scaledHeight % needsOffset;
++        bool scaleX = false;
++
++        //ALOGI("[Before scaling] scaledWidth: %d, scaledHeight: %d, rx: %d, ry: %d", scaledWidth, scaledHeight, rx, ry);
++        if (rx != 0) {
++            willScale = true;
++            if (rx >= (needsOffset / 2)){
++                scaleX = true; // upscale
++                rx = needsOffset - rx;
++                scaledWidth = scaledWidth + rx;
++            } else {
++                scaledWidth = scaledWidth - rx;
++            }
++        }
++        if (ry != 0) {
++            willScale = true;
++            if (ry >= (needsOffset / 2) || scaleX){
++                // upscale
++                ry = needsOffset - ry;
++                scaledHeight = scaledHeight + ry;
++            } else {
++                scaledHeight = scaledHeight - ry;
++            }
++        }
++        //ALOGI("[After scaling] scaledWidth: %d, scaledHeight: %d, rx: %d, ry: %d", scaledWidth, scaledHeight, rx, ry);
++    }
++    /* END TRONX2100 */
++
+     android::Bitmap* reuseBitmap = nullptr;
+     unsigned int existingBufferSize = 0;
+     if (javaBitmap != NULL) {
+diff --git a/core/jni/fd_utils.cpp b/core/jni/fd_utils.cpp
+index 4ff1cacd..580ac2de 100644
+--- a/core/jni/fd_utils.cpp
++++ b/core/jni/fd_utils.cpp
+@@ -43,6 +43,7 @@ static const char* kPathWhitelist[] = {
+   "/dev/urandom",
+   "/dev/ion",
+   "/dev/dri/renderD129", // Fixes b/31172436
++  "/proc/ged",
+ };
+ 
+ static const char kFdPath[] = "/proc/self/fd";
+diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
+index d23501a8..b35788b0 100644
+--- a/core/res/AndroidManifest.xml
++++ b/core/res/AndroidManifest.xml
+@@ -2362,6 +2362,13 @@
+         android:description="@string/permdesc_getPackageSize"
+         android:protectionLevel="normal" />
+ 
++    <!-- @hide Allows an application to change the package signature as
++	 seen by applications -->
++    <permission android:name="android.permission.FAKE_PACKAGE_SIGNATURE"
++        android:protectionLevel="dangerous"
++        android:label="@string/permlab_fakePackageSignature"
++        android:description="@string/permdesc_fakePackageSignature" />
++
+     <!-- @deprecated No longer useful, see
+          {@link android.content.pm.PackageManager#addPackageToPreferred}
+          for details. -->
+diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
+index bd84a6d7..977ae5cf 100644
+--- a/core/res/res/values/config.xml
++++ b/core/res/res/values/config.xml
+@@ -1716,6 +1716,8 @@
+     <string-array name="config_locationProviderPackageNames" translatable="false">
+         <!-- The standard AOSP fused location provider -->
+         <item>com.android.location.fused</item>
++        <!-- The (faked) microg fused location provider (a free reimplementation) -->
++        <item>com.google.android.gms</item>
+     </string-array>
+ 
+     <!-- This string array can be overriden to enable test location providers initially. -->
+diff --git a/core/res/res/values/strings.xml b/core/res/res/values/strings.xml
+index 29af7d71..d72679f2 100644
+--- a/core/res/res/values/strings.xml
++++ b/core/res/res/values/strings.xml
+@@ -785,6 +785,11 @@
+ 
+     <!--  Permissions -->
+ 
++    <!-- Title of an application permission, listed so the user can choose whether they want to allow the application to do this. -->
++    <string name="permlab_fakePackageSignature">Spoof package signature</string>
++    <!-- Description of an application permission, listed so the user can choose whether they want to allow the application to do this. -->
++    <string name="permdesc_fakePackageSignature">Allows the app to pretend to be a different app. Malicious applications might be able to use this to access private application data. Legitimate uses include an emulator pretending to be what it emulates. Grant this permission with caution only!</string>
++
+     <!-- Title of an application permission, listed so the user can choose whether they want to allow the application to do this. -->
+     <string name="permlab_statusBar">disable or modify status bar</string>
+     <!-- Description of an application permission, listed so the user can choose whether they want to allow the application to do this. -->
+diff --git a/graphics/java/android/graphics/Bitmap.java b/graphics/java/android/graphics/Bitmap.java
+index 95a0c569..58f3f009 100644
+--- a/graphics/java/android/graphics/Bitmap.java
++++ b/graphics/java/android/graphics/Bitmap.java
+@@ -655,9 +655,9 @@ public final class Bitmap implements Parcelable {
+      */
+     public Bitmap copy(Config config, boolean isMutable) {
+         checkRecycled("Can't copy a recycled bitmap");
+-        if (config == Config.HARDWARE && isMutable) {
++        /*if (config == Config.HARDWARE && isMutable) {
+             throw new IllegalArgumentException("Hardware bitmaps are always immutable");
+-        }
++        }*/
+         noteHardwareBitmapSlowCall();
+         Bitmap b = nativeCopy(mNativePtr, config.nativeInt, isMutable);
+         if (b != null) {
+diff --git a/libs/hwui/hwui/Bitmap.cpp b/libs/hwui/hwui/Bitmap.cpp
+index c6ef090c..226c7086 100644
+--- a/libs/hwui/hwui/Bitmap.cpp
++++ b/libs/hwui/hwui/Bitmap.cpp
+@@ -140,8 +140,7 @@ sk_sp<Bitmap> Bitmap::createFrom(sp<GraphicBuffer> graphicBuffer) {
+         return nullptr;
+     }
+     SkImageInfo info = SkImageInfo::Make(graphicBuffer->getWidth(), graphicBuffer->getHeight(),
+-                                         kRGBA_8888_SkColorType, kPremul_SkAlphaType,
+-                                         SkColorSpace::MakeSRGB());
++                                         kRGBA_8888_SkColorType, kPremul_SkAlphaType);
+     return sk_sp<Bitmap>(new Bitmap(graphicBuffer.get(), info));
+ }
+ 
+diff --git a/libs/hwui/renderthread/OpenGLPipeline.cpp b/libs/hwui/renderthread/OpenGLPipeline.cpp
+index f96001eb..ca64a1f3 100644
+--- a/libs/hwui/renderthread/OpenGLPipeline.cpp
++++ b/libs/hwui/renderthread/OpenGLPipeline.cpp
+@@ -385,6 +385,8 @@ static bool uploadBitmapToGraphicBuffer(uirenderer::Caches& caches, SkBitmap& bi
+ // TODO: handle SRGB sanely
+ static PixelFormat internalFormatToPixelFormat(GLint internalFormat) {
+     switch (internalFormat) {
++        case GL_ALPHA:
++            return PIXEL_FORMAT_TRANSPARENT;
+         case GL_LUMINANCE:
+             return PIXEL_FORMAT_RGBA_8888;
+         case GL_SRGB8_ALPHA8:
+@@ -407,8 +409,8 @@ sk_sp<Bitmap> OpenGLPipeline::allocateHardwareBitmap(RenderThread& renderThread,
+     uirenderer::Caches& caches = uirenderer::Caches::getInstance();
+ 
+     const SkImageInfo& info = skBitmap.info();
+-    if (info.colorType() == kUnknown_SkColorType || info.colorType() == kAlpha_8_SkColorType) {
+-        ALOGW("unable to create hardware bitmap of colortype: %d", info.colorType());
++    if (info.colorType() == kUnknown_SkColorType) {
++        ALOGW("unable to create hardware bitmap of configuration");
+         return nullptr;
+     }
+ 
+diff --git a/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml b/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml
+index ba05ccf5..a3ad9e17 100644
+--- a/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml
++++ b/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml
+@@ -62,9 +62,14 @@
+                 android:layout_gravity="center_horizontal"
+                 android:layout_centerHorizontal="true"
+                 android:layout_alignParentTop="true"
+-                android:letterSpacing="0.03"
+-                android:textColor="?attr/wallpaperTextColor"
+-                android:singleLine="true"
++                android:gravity="center"
++                android:fontFamily="sans-serif-medium"
++                android:textSize="84sp"
++                android:lineSpacingMultiplier="0.86"
++                android:letterSpacing="0.02"
++                android:textColor="#ffffffff"
++                android:singleLine="false"
++                android:maxLines="2"
+                 style="@style/widget_big_thin"
+                 android:format12Hour="@string/keyguard_widget_12_hours_format"
+                 android:format24Hour="@string/keyguard_widget_24_hours_format" />
+@@ -73,7 +78,8 @@
+                 android:layout_width="@dimen/widget_separator_width"
+                 android:layout_height="@dimen/widget_separator_thickness"
+                 android:layout_below="@id/clock_view"
+-                android:background="#f00"
++                android:background="@android:color/transparent"
++                android:visibility="gone"
+                 android:layout_centerHorizontal="true" />
+ 
+             <include layout="@layout/keyguard_status_area"
+diff --git a/packages/SystemUI/res-keyguard/values/strings.xml b/packages/SystemUI/res-keyguard/values/strings.xml
+index 93c72211..72b767f7 100644
+--- a/packages/SystemUI/res-keyguard/values/strings.xml
++++ b/packages/SystemUI/res-keyguard/values/strings.xml
+@@ -114,9 +114,9 @@
+     <string name="keyguard_sim_unlock_progress_dialog_message">Unlocking SIM card\u2026</string>
+ 
+     <!-- Time format strings for fall-back clock widget -->
+-    <string name="keyguard_widget_12_hours_format" translatable="false">h:mm</string>
++    <string name="keyguard_widget_12_hours_format" translatable="false">hh\nmm</string>
+     <!-- Time format strings for fall-back clock widget -->
+-    <string name="keyguard_widget_24_hours_format" translatable="false">kk:mm</string>
++    <string name="keyguard_widget_24_hours_format" translatable="false">HH\nmm</string>
+     <!-- The character used in keyguard_widget_12_hours_format and keyguard_widget_24_hours_format
+          to represent a ":". -->
+     <string name="keyguard_fancy_colon" translatable="false"></string>
+diff --git a/packages/SystemUI/res/drawable/brightness_mirror_background.xml b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
+index 43c9b73a..258f8492 100644
+--- a/packages/SystemUI/res/drawable/brightness_mirror_background.xml
++++ b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
+@@ -15,6 +15,6 @@
+   ~ limitations under the License
+   -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android">
+-    <solid android:color="@color/qs_background_dark" />
++    <solid android:color="@color/qs_panel_solid_bg" />
+     <corners android:radius="8dp" />
+ </shape>
+diff --git a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
+index 45d8dc10..82fbb4c1 100644
+--- a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
++++ b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
+@@ -16,20 +16,18 @@
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:id="@android:id/background"
+           android:gravity="center_vertical|fill_horizontal">
+-        <shape android:shape="rectangle"
+-               android:tint="?android:attr/colorControlActivated">
++        <shape android:shape="rectangle">
+             <size android:height="@dimen/seek_bar_height" />
+-            <solid android:color="@color/white_disabled" />
++            <solid android:color="@color/qs_brightness_track_bg" />
+             <corners android:radius="@dimen/seek_bar_corner_radius" />
+         </shape>
+     </item>
+     <item android:id="@android:id/progress"
+           android:gravity="center_vertical|fill_horizontal">
+         <scale android:scaleWidth="100%">
+-            <shape android:shape="rectangle"
+-                   android:tint="?android:attr/colorControlActivated">
++            <shape android:shape="rectangle">
+                 <size android:height="@dimen/seek_bar_height" />
+-                <solid android:color="@android:color/white" />
++                <solid android:color="@color/qs_brightness_fill" />
+                 <corners android:radius="@dimen/seek_bar_corner_radius" />
+             </shape>
+         </scale>
+diff --git a/packages/SystemUI/res/drawable/ic_brightness_thumb.xml b/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
+index 6f3da752..07664c76 100644
+--- a/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
++++ b/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
+@@ -1,3 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
+ <!--
+ Copyright (C) 2017 The Android Open Source Project
+ 
+@@ -13,17 +14,8 @@ Copyright (C) 2017 The Android Open Source Project
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="24dp"
+-        android:height="24dp"
+-        android:viewportWidth="24.0"
+-        android:viewportHeight="24.0">
+-
+-    <path
+-        android:pathData="M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z"
+-        android:fillColor="?android:attr/colorPrimary" />
+-
+-    <path
+-        android:pathData=" M20,8.69 V4h-4.69L12,0.69L8.69,4H4v4.69L0.69,12L4,15.31V20h4.69L12,23.31L15.31,20H20v-4.69L23.31,12L20,8.69z M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z M12,7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5s5,-2.24 5,-5S14.76,7 12,7z"
+-        android:fillColor="?android:attr/colorControlActivated" />
+-</vector>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++       android:shape="rectangle">
++    <size android:width="1dp" android:height="40dp" />
++    <solid android:color="@android:color/transparent" />
++</shape>
+diff --git a/packages/SystemUI/res/drawable/ic_qs_circle.xml b/packages/SystemUI/res/drawable/ic_qs_circle.xml
+index 990cec6d..81f72b3a 100644
+--- a/packages/SystemUI/res/drawable/ic_qs_circle.xml
++++ b/packages/SystemUI/res/drawable/ic_qs_circle.xml
+@@ -1,3 +1,4 @@
++<?xml version="1.0" encoding="utf-8"?>
+ <!--
+     Copyright (C) 2015 The Android Open Source Project
+ 
+@@ -13,17 +14,9 @@
+     See the License for the specific language governing permissions and
+     limitations under the License.
+ -->
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:width="40dp"
+-        android:height="40dp"
+-        android:viewportWidth="2.2"
+-        android:viewportHeight="2.2">
+-
+-    <path
+-        android:fillColor="#FFFFFFFF"
+-        android:pathData="M.1,1.1
+-        c0,.55  .45,1   1,1
+-        c.55,0  1,-.45  1,-1
+-        c0,-.55 -.45,-1 -1,-1
+-        c-.55,0 -1,.45  -1,1"/>
+-</vector>
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++       android:shape="rectangle">
++    <size android:width="50dp" android:height="50dp" />
++    <solid android:color="#FFFFFFFF" />
++    <corners android:radius="14dp" />
++</shape>
+diff --git a/packages/SystemUI/res/drawable/notification_clear_all_pill.xml b/packages/SystemUI/res/drawable/notification_clear_all_pill.xml
+new file mode 100644
+index 00000000..a10654e0
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/notification_clear_all_pill.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++  ~ Copyright (C) 2014 The Android Open Source Project
++  ~
++  ~ Licensed under the Apache License, Version 2.0 (the "License");
++  ~ you may not use this file except in compliance with the License.
++  ~ You may obtain a copy of the License at
++  ~
++  ~      http://www.apache.org/licenses/LICENSE-2.0
++  ~
++  ~ Unless required by applicable law or agreed to in writing, software
++  ~ distributed under the License is distributed on an "AS IS" BASIS,
++  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++  ~ See the License for the specific language governing permissions and
++  ~ limitations under the License
++  -->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++        android:color="@color/notification_ripple_untinted_color">
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="@color/qs_tile_bg_inactive" />
++            <corners android:radius="20dp" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/packages/SystemUI/res/drawable/notification_material_bg.xml b/packages/SystemUI/res/drawable/notification_material_bg.xml
+index ae456631..aee46278 100644
+--- a/packages/SystemUI/res/drawable/notification_material_bg.xml
++++ b/packages/SystemUI/res/drawable/notification_material_bg.xml
+@@ -20,6 +20,7 @@
+     <item>
+         <shape>
+             <solid android:color="@color/notification_material_background_color" />
++            <corners android:radius="16dp" />
+         </shape>
+     </item>
+ </ripple>
+\ No newline at end of file
+diff --git a/packages/SystemUI/res/drawable/notification_material_bg_dim.xml b/packages/SystemUI/res/drawable/notification_material_bg_dim.xml
+index b6a8b70b..bcaf57a3 100644
+--- a/packages/SystemUI/res/drawable/notification_material_bg_dim.xml
++++ b/packages/SystemUI/res/drawable/notification_material_bg_dim.xml
+@@ -18,6 +18,7 @@
+     <item>
+         <shape>
+             <solid android:color="@color/notification_material_background_dimmed_color" />
++            <corners android:radius="16dp" />
+         </shape>
+     </item>
+ </ripple>
+diff --git a/packages/SystemUI/res/drawable/power_menu_card_bg.xml b/packages/SystemUI/res/drawable/power_menu_card_bg.xml
+new file mode 100644
+index 00000000..32f0bd16
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/power_menu_card_bg.xml
+@@ -0,0 +1,21 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2018 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++       android:shape="rectangle">
++    <solid android:color="@color/power_menu_bg" />
++    <corners android:radius="36dp" />
++</shape>
+diff --git a/packages/SystemUI/res/drawable/power_menu_fastboot_bg.xml b/packages/SystemUI/res/drawable/power_menu_fastboot_bg.xml
+new file mode 100644
+index 00000000..90dcf4aa
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/power_menu_fastboot_bg.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2018 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++        android:color="#28000000">
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="@color/power_menu_fastboot_bg" />
++            <corners android:radius="24dp" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/packages/SystemUI/res/drawable/power_menu_item_bg.xml b/packages/SystemUI/res/drawable/power_menu_item_bg.xml
+new file mode 100644
+index 00000000..ab69e27f
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/power_menu_item_bg.xml
+@@ -0,0 +1,25 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++     Copyright (C) 2018 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<ripple xmlns:android="http://schemas.android.com/apk/res/android"
++        android:color="@color/notification_ripple_tinted_color">
++    <item>
++        <shape android:shape="rectangle">
++            <solid android:color="@color/power_menu_item_bg" />
++            <corners android:radius="24dp" />
++        </shape>
++    </item>
++</ripple>
+diff --git a/packages/SystemUI/res/drawable/qs_background_primary.xml b/packages/SystemUI/res/drawable/qs_background_primary.xml
+index dd74cadd..95b1d9e2 100644
+--- a/packages/SystemUI/res/drawable/qs_background_primary.xml
++++ b/packages/SystemUI/res/drawable/qs_background_primary.xml
+@@ -15,7 +15,7 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="@color/qs_background_dark"/>
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
++        <solid android:color="@color/qs_panel_solid_bg"/>
++        <corners android:radius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml b/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml
+index abe14296..95b1d9e2 100644
+--- a/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml
++++ b/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml
+@@ -15,7 +15,7 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="?android:attr/colorPrimary"/>
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
++        <solid android:color="@color/qs_panel_solid_bg"/>
++        <corners android:radius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml b/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml
+index ed8f61a9..3a70a1b7 100644
+--- a/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml
++++ b/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml
+@@ -15,7 +15,7 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="@color/qs_detail_transition"/>
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
++        <solid android:color="@color/qs_panel_solid_bg"/>
++        <corners android:radius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml b/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml
+index 557cae15..71bdd641 100644
+--- a/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml
++++ b/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml
+@@ -15,9 +15,9 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="?android:attr/colorSecondary"/>
++        <solid android:color="@color/qs_panel_solid_bg"/>
+         <corners
+-            android:topLeftRadius="?android:attr/dialogCornerRadius"
+-            android:topRightRadius="?android:attr/dialogCornerRadius" />
++            android:topLeftRadius="32dp"
++            android:topRightRadius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/qs_detail_background_primary.xml b/packages/SystemUI/res/drawable/qs_detail_background_primary.xml
+index abe14296..95b1d9e2 100644
+--- a/packages/SystemUI/res/drawable/qs_detail_background_primary.xml
++++ b/packages/SystemUI/res/drawable/qs_detail_background_primary.xml
+@@ -15,7 +15,7 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="?android:attr/colorPrimary"/>
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
++        <solid android:color="@color/qs_panel_solid_bg"/>
++        <corners android:radius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/qs_detail_background_transition.xml b/packages/SystemUI/res/drawable/qs_detail_background_transition.xml
+index ed8f61a9..3a70a1b7 100644
+--- a/packages/SystemUI/res/drawable/qs_detail_background_transition.xml
++++ b/packages/SystemUI/res/drawable/qs_detail_background_transition.xml
+@@ -15,7 +15,7 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="@color/qs_detail_transition"/>
+-        <corners android:radius="?android:attr/dialogCornerRadius" />
++        <solid android:color="@color/qs_panel_solid_bg"/>
++        <corners android:radius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/drawable/qs_detail_toolbar.xml b/packages/SystemUI/res/drawable/qs_detail_toolbar.xml
+index 557cae15..71bdd641 100644
+--- a/packages/SystemUI/res/drawable/qs_detail_toolbar.xml
++++ b/packages/SystemUI/res/drawable/qs_detail_toolbar.xml
+@@ -15,9 +15,9 @@
+ -->
+ <inset xmlns:android="http://schemas.android.com/apk/res/android">
+     <shape>
+-        <solid android:color="?android:attr/colorSecondary"/>
++        <solid android:color="@color/qs_panel_solid_bg"/>
+         <corners
+-            android:topLeftRadius="?android:attr/dialogCornerRadius"
+-            android:topRightRadius="?android:attr/dialogCornerRadius" />
++            android:topLeftRadius="32dp"
++            android:topRightRadius="32dp" />
+     </shape>
+ </inset>
+diff --git a/packages/SystemUI/res/layout/global_actions_item.xml b/packages/SystemUI/res/layout/global_actions_item.xml
+index 66a4b737..42bd225f 100644
+--- a/packages/SystemUI/res/layout/global_actions_item.xml
++++ b/packages/SystemUI/res/layout/global_actions_item.xml
+@@ -18,33 +18,36 @@
+      work around this for now with LinearLayouts. -->
+ <LinearLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:layout_width="wrap_content"
+-    android:layout_height="wrap_content"
+-    android:layout_gravity="center"
+-    android:minWidth="92dp"
+-    android:minHeight="92dp"
+-    android:gravity="center"
+-    android:orientation="vertical"
+-    android:paddingEnd="4dip"
+-    android:paddingStart="4dip">
++    android:layout_width="match_parent"
++    android:layout_height="48dp"
++    android:layout_gravity="center_horizontal"
++    android:layout_marginTop="4dp"
++    android:layout_marginBottom="4dp"
++    android:gravity="center_vertical|start"
++    android:orientation="horizontal"
++    android:background="@drawable/power_menu_item_bg"
++    android:paddingStart="18dp"
++    android:paddingEnd="18dp">
+ 
+     <ImageView
+         android:id="@*android:id/icon"
+-        android:layout_width="24dp"
+-        android:layout_height="24dp"
+-        android:layout_gravity="center"
+-        android:scaleType="center"
+-        android:alpha="?android:attr/primaryContentAlpha"
++        android:layout_width="22dp"
++        android:layout_height="22dp"
++        android:layout_gravity="center_vertical"
++        android:layout_marginEnd="14dp"
++        android:scaleType="centerInside"
++        android:tint="@color/power_menu_item_fg"
+     />
+ 
+     <TextView
+         android:id="@*android:id/message"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:layout_gravity="top|center_horizontal"
+-        android:paddingTop="10dp"
+-        android:gravity="center"
+-        android:textSize="12sp"
++        android:layout_gravity="center_vertical"
++        android:gravity="start"
++        android:fontFamily="sans-serif-medium"
++        android:textSize="15sp"
++        android:textColor="@color/power_menu_item_fg"
+         android:textAppearance="?android:attr/textAppearanceSmall"
+         />
+ 
+@@ -52,9 +55,10 @@
+         android:id="@*android:id/status"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+-        android:layout_gravity="top|center_horizontal"
+-        android:gravity="center"
+-        android:textColor="?android:attr/textColorTertiary"
++        android:layout_gravity="center_vertical"
++        android:layout_marginStart="8dp"
++        android:gravity="start"
++        android:textColor="@color/qs_tile_label_secondary_inactive"
+         android:textAppearance="?android:attr/textAppearanceSmall"
+         />
+ </LinearLayout>
+diff --git a/packages/SystemUI/res/layout/global_actions_wrapped.xml b/packages/SystemUI/res/layout/global_actions_wrapped.xml
+index eb15460a..d1607d7a 100644
+--- a/packages/SystemUI/res/layout/global_actions_wrapped.xml
++++ b/packages/SystemUI/res/layout/global_actions_wrapped.xml
+@@ -14,12 +14,14 @@
+     <!-- Global actions is right-aligned to be physically near power button -->
+     <LinearLayout
+         android:id="@android:id/list"
+-        android:layout_width="@dimen/global_actions_panel_width"
++        android:layout_width="224dp"
+         android:layout_height="wrap_content"
+         android:layout_gravity="@integer/hardware_ui_align"
++        android:layout_marginEnd="12dp"
+         android:gravity="center"
+         android:orientation="vertical"
+-        android:padding="@dimen/global_actions_padding"
++        android:background="@drawable/power_menu_card_bg"
++        android:padding="12dp"
+         android:translationZ="@dimen/global_actions_translate" />
+ 
+     <!-- For separated button-->
+diff --git a/packages/SystemUI/res/layout/qs_customize_divider.xml b/packages/SystemUI/res/layout/qs_customize_divider.xml
+index 51febc78..20abb5f3 100644
+--- a/packages/SystemUI/res/layout/qs_customize_divider.xml
++++ b/packages/SystemUI/res/layout/qs_customize_divider.xml
+@@ -24,5 +24,5 @@
+     android:paddingTop="20dp"
+     android:paddingBottom="13dp"
+     android:textAppearance="@android:style/TextAppearance.Material.Body2"
+-    android:textColor="?android:attr/colorAccent"
++    android:textColor="@color/qs_tile_label_secondary_inactive"
+     android:text="@string/drag_to_add_tiles" />
+diff --git a/packages/SystemUI/res/layout/qs_customize_tile_frame.xml b/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
+index a2250b19..e169347c 100644
+--- a/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
++++ b/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
+@@ -19,6 +19,8 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_height="@dimen/qs_tile_height"
+     android:layout_width="match_parent"
+-    android:layout_marginTop="@dimen/qs_tile_margin_top_bottom"
+-    android:layout_marginBottom="@dimen/qs_tile_margin_top_bottom"
++    android:layout_marginStart="6dp"
++    android:layout_marginEnd="6dp"
++    android:layout_marginTop="6dp"
++    android:layout_marginBottom="6dp"
+     android:gravity="center" />
+diff --git a/packages/SystemUI/res/layout/qs_detail_buttons.xml b/packages/SystemUI/res/layout/qs_detail_buttons.xml
+index f5930469..a420e4ba 100644
+--- a/packages/SystemUI/res/layout/qs_detail_buttons.xml
++++ b/packages/SystemUI/res/layout/qs_detail_buttons.xml
+@@ -27,6 +27,7 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:minHeight="48dp"
++        android:textColor="@color/qs_tile_label_secondary_inactive"
+         android:textAppearance="@style/TextAppearance.QS.DetailButton"
+         android:focusable="true" />
+ 
+@@ -37,6 +38,7 @@
+         android:layout_height="wrap_content"
+         android:minHeight="48dp"
+         android:layout_marginStart="@dimen/notification_guts_button_horizontal_spacing"
++        android:textColor="@color/qs_tile_label_inactive"
+         android:textAppearance="@style/TextAppearance.QS.DetailButton"
+         android:focusable="true"/>
+ 
+diff --git a/packages/SystemUI/res/layout/qs_detail_header.xml b/packages/SystemUI/res/layout/qs_detail_header.xml
+index f3feda45..330ff0c9 100644
+--- a/packages/SystemUI/res/layout/qs_detail_header.xml
++++ b/packages/SystemUI/res/layout/qs_detail_header.xml
+@@ -38,6 +38,7 @@
+             android:layout_height="wrap_content"
+             android:layout_weight="1"
+             android:textDirection="locale"
++            android:textColor="@color/qs_tile_label_inactive"
+             android:textAppearance="@style/TextAppearance.QS.DetailHeader" />
+ 
+         <ImageView
+diff --git a/packages/SystemUI/res/layout/qs_detail_item.xml b/packages/SystemUI/res/layout/qs_detail_item.xml
+index ad091c2f..9a802b6d 100644
+--- a/packages/SystemUI/res/layout/qs_detail_item.xml
++++ b/packages/SystemUI/res/layout/qs_detail_item.xml
+@@ -45,6 +45,7 @@
+             android:layout_height="wrap_content"
+             android:textDirection="locale"
+             android:ellipsize="end"
++            android:textColor="@color/qs_tile_label_inactive"
+             android:textAppearance="@style/TextAppearance.QS.DetailItemPrimary" />
+ 
+         <TextView
+@@ -53,6 +54,7 @@
+             android:layout_height="wrap_content"
+             android:textDirection="locale"
+             android:layout_marginTop="2dp"
++            android:textColor="@color/qs_tile_label_secondary_inactive"
+             android:textAppearance="@style/TextAppearance.QS.DetailItemSecondary" />
+     </LinearLayout>
+ 
+diff --git a/packages/SystemUI/res/layout/qs_footer_impl.xml b/packages/SystemUI/res/layout/qs_footer_impl.xml
+index f554150a..4587dcfd 100644
+--- a/packages/SystemUI/res/layout/qs_footer_impl.xml
++++ b/packages/SystemUI/res/layout/qs_footer_impl.xml
+@@ -33,6 +33,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="1dp"
+         android:layout_gravity="top"
++        android:visibility="gone"
+         android:background="?android:attr/dividerHorizontal"/>
+ 
+     <LinearLayout
+@@ -63,7 +64,7 @@
+                 android:layout_marginEnd="32dp"
+                 android:ellipsize="marquee"
+                 android:textAppearance="@style/TextAppearance.QS.TileLabel"
+-                android:textColor="?android:attr/textColorPrimary"
++                android:textColor="@color/qs_tile_label_secondary_inactive"
+                 android:textDirection="locale"
+                 android:singleLine="true" />
+ 
+@@ -109,7 +110,7 @@
+                 android:focusable="true"
+                 android:padding="15dp"
+                 android:src="@drawable/ic_mode_edit"
+-                android:tint="?android:attr/colorForeground"/>
++                android:tint="@color/qs_tile_label_inactive"/>
+ 
+             <com.android.systemui.statusbar.AlphaOptimizedFrameLayout
+                 android:id="@+id/settings_button_container"
+@@ -127,7 +128,7 @@
+                     android:contentDescription="@string/accessibility_quick_settings_settings"
+                     android:padding="15dp"
+                     android:src="@drawable/ic_settings_16dp"
+-                    android:tint="?android:attr/colorForeground"/>
++                    android:tint="@color/qs_tile_label_inactive"/>
+ 
+                 <com.android.systemui.statusbar.AlphaOptimizedImageView
+                     android:id="@+id/tuner_icon"
+diff --git a/packages/SystemUI/res/layout/qs_panel.xml b/packages/SystemUI/res/layout/qs_panel.xml
+index 8c57ae8c..f2e3be5a 100644
+--- a/packages/SystemUI/res/layout/qs_panel.xml
++++ b/packages/SystemUI/res/layout/qs_panel.xml
+@@ -26,7 +26,7 @@
+         android:id="@+id/quick_settings_background"
+         android:layout_width="match_parent"
+         android:layout_height="0dp"
+-        android:elevation="4dp"
++        android:elevation="0dp"
+         android:background="@drawable/qs_background_primary" />
+ 
+     <!-- Black part behind the status bar -->
+@@ -36,7 +36,7 @@
+         android:layout_height="@*android:dimen/quick_qs_offset_height"
+         android:clipToPadding="false"
+         android:clipChildren="false"
+-        android:background="#ff000000" />
++        android:background="@android:color/transparent" />
+ 
+     <!-- Gradient view behind QS -->
+     <View
+@@ -46,7 +46,8 @@
+         android:layout_marginTop="@*android:dimen/quick_qs_offset_height"
+         android:clipToPadding="false"
+         android:clipChildren="false"
+-        android:background="@drawable/qs_bg_gradient" />
++        android:visibility="gone"
++        android:background="@android:color/transparent" />
+ 
+ 
+     <com.android.systemui.qs.QSPanel
+diff --git a/packages/SystemUI/res/layout/qs_tile_label.xml b/packages/SystemUI/res/layout/qs_tile_label.xml
+index 980442c4..beb8394e 100644
+--- a/packages/SystemUI/res/layout/qs_tile_label.xml
++++ b/packages/SystemUI/res/layout/qs_tile_label.xml
+@@ -16,24 +16,26 @@
+ -->
+ <com.android.systemui.qs.tileimpl.ButtonRelativeLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+-    android:layout_width="match_parent"
++    android:layout_width="0dp"
+     android:layout_height="wrap_content"
++    android:layout_weight="1"
++    android:layout_gravity="center_vertical"
+     android:clipChildren="false"
+     android:clipToPadding="false"
+-    android:minHeight="48dp"
+-    android:paddingTop="12dp">
++    android:gravity="center_vertical|start"
++    android:minHeight="0dp"
++    android:paddingTop="0dp">
+     <LinearLayout
+         android:id="@+id/label_group"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+-        android:layout_alignParentTop="true"
+-        android:gravity="center"
++        android:gravity="center_vertical|start"
+         android:clipChildren="false"
+         android:clipToPadding="false"
+         android:orientation="horizontal">
+         <Space
+             android:id="@+id/expand_space"
+-            android:layout_width="22dp"
++            android:layout_width="0dp"
+             android:layout_height="0dp" />
+ 
+         <TextView
+@@ -42,10 +44,12 @@
+             android:layout_height="wrap_content"
+             android:clickable="false"
+             android:padding="0dp"
+-            android:gravity="center"
+-            android:ellipsize="marquee"
++            android:gravity="start"
++            android:singleLine="true"
++            android:ellipsize="end"
++            android:textStyle="bold"
+             android:textAppearance="@style/TextAppearance.QS.TileLabel"
+-            android:textColor="?android:attr/textColorPrimary"/>
++            android:textColor="@color/qs_tile_label_inactive"/>
+ 
+         <ImageView android:id="@+id/restricted_padlock"
+             android:layout_width="@dimen/qs_tile_text_size"
+@@ -74,13 +78,14 @@
+         android:layout_alignEnd="@id/label_group"
+         android:layout_below="@id/label_group"
+         android:clickable="false"
+-        android:ellipsize="marquee"
++        android:ellipsize="end"
+         android:singleLine="true"
+         android:padding="0dp"
+         android:visibility="gone"
+-        android:gravity="center"
++        android:gravity="start"
++        android:textSize="11sp"
+         android:textAppearance="@style/TextAppearance.QS.TileLabel"
+-        android:textColor="?android:attr/textColorSecondary"/>
++        android:textColor="@color/qs_tile_label_secondary_inactive"/>
+ 
+     <View
+         android:id="@+id/underline"
+diff --git a/packages/SystemUI/res/layout/quick_qs_status_icons.xml b/packages/SystemUI/res/layout/quick_qs_status_icons.xml
+index 94189bb9..3f142ec1 100644
+--- a/packages/SystemUI/res/layout/quick_qs_status_icons.xml
++++ b/packages/SystemUI/res/layout/quick_qs_status_icons.xml
+@@ -13,35 +13,20 @@
+      See the License for the specific language governing permissions and
+      limitations under the License.
+ -->
+-<LinearLayout
++<FrameLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:systemui="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/quick_qs_status_icons"
+     android:layout_width="match_parent"
+-    android:layout_height="wrap_content"
+-    android:layout_marginTop="8dp"
+-    android:layout_marginBottom="14dp"
+-    android:layout_marginStart="@dimen/status_bar_padding_start"
+-    android:layout_marginEnd="@dimen/status_bar_padding_end"
++    android:layout_height="26dp"
+     android:layout_below="@id/quick_status_bar_system_icons"
+     android:clipChildren="false"
+-    android:clipToPadding="false"
+-    android:minHeight="20dp" >
+-
+-    <com.android.systemui.statusbar.policy.DateView
+-        android:id="@+id/date"
+-        android:layout_width="wrap_content"
+-        android:layout_height="wrap_content"
+-        android:layout_gravity="start"
+-        android:gravity="center_vertical"
+-        android:singleLine="true"
+-        android:textAppearance="@style/TextAppearance.QS.TileLabel"
+-        systemui:datePattern="@string/abbrev_wday_month_day_no_year_alarm" />
++    android:clipToPadding="false" >
+ 
+     <com.android.systemui.statusbar.phone.StatusIconContainer
+         android:id="@+id/statusIcons"
+-        android:layout_width="0dp"
+-        android:layout_height="match_parent"
+-        android:layout_weight="1" />
++        android:layout_width="wrap_content"
++        android:layout_height="wrap_content"
++        android:layout_gravity="end|center_vertical"
++        android:visibility="invisible" />
+ 
+-</LinearLayout>
++</FrameLayout>
+diff --git a/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml b/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
+index ed18dc72..910c4353 100644
+--- a/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
++++ b/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
+@@ -43,10 +43,10 @@
+     <com.android.systemui.qs.QuickQSPanel
+         android:id="@+id/quick_qs_panel"
+         android:layout_width="match_parent"
+-        android:layout_height="48dp"
++        android:layout_height="50dp"
+         android:layout_below="@id/quick_qs_status_icons"
+-        android:layout_marginStart="@dimen/qs_header_tile_margin_horizontal"
+-        android:layout_marginEnd="@dimen/qs_header_tile_margin_horizontal"
++        android:layout_marginStart="18dp"
++        android:layout_marginEnd="18dp"
+         android:accessibilityTraversalAfter="@+id/date_time_group"
+         android:accessibilityTraversalBefore="@id/expand_indicator"
+         android:clipChildren="false"
+diff --git a/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml b/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml
+index 680112c7..cf06a59b 100644
+--- a/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml
++++ b/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml
+@@ -14,7 +14,7 @@
+ ** See the License for the specific language governing permissions and
+ ** limitations under the License.
+ -->
+-<LinearLayout
++<FrameLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:systemui="http://schemas.android.com/apk/res-auto"
+     android:id="@+id/quick_status_bar_system_icons"
+@@ -22,19 +22,26 @@
+     android:layout_height="@*android:dimen/quick_qs_offset_height"
+     android:clipChildren="false"
+     android:clipToPadding="false"
+-    android:gravity="center"
+-    android:orientation="horizontal"
+     android:paddingStart="@dimen/status_bar_padding_start"
+     android:paddingEnd="@dimen/status_bar_padding_end" >
+ 
++    <com.android.systemui.statusbar.policy.DateView
++        android:id="@+id/date"
++        android:layout_width="wrap_content"
++        android:layout_height="match_parent"
++        android:layout_gravity="start|center_vertical"
++        android:gravity="center_vertical|start"
++        android:singleLine="true"
++        android:textAppearance="@style/TextAppearance.StatusBar.Clock"
++        android:textColor="@color/qs_tile_label_inactive"
++        systemui:datePattern="@string/abbrev_wday_month_day_no_year_alarm" />
++
+     <com.android.systemui.statusbar.policy.Clock
+         android:id="@+id/clock"
+         android:layout_width="wrap_content"
+         android:layout_height="match_parent"
+-        android:minWidth="48dp"
+-        android:gravity="center_vertical|start"
+-        android:paddingStart="@dimen/status_bar_left_clock_starting_padding"
+-        android:paddingEnd="@dimen/status_bar_left_clock_end_padding"
++        android:layout_gravity="center"
++        android:gravity="center"
+         android:singleLine="true"
+         android:textAppearance="@style/TextAppearance.StatusBar.Clock"
+         systemui:showDark="false" />
+@@ -42,13 +49,12 @@
+     <android.widget.Space
+         android:id="@+id/space"
+         android:layout_width="0dp"
+-        android:layout_height="match_parent"
+-        android:layout_weight="1"
+-        android:gravity="center_vertical|center_horizontal" />
++        android:layout_height="0dp" />
+ 
+     <com.android.systemui.BatteryMeterView
+         android:id="@+id/battery"
+         android:layout_height="match_parent"
+         android:layout_width="wrap_content"
++        android:layout_gravity="end|center_vertical"
+         android:gravity="center_vertical|end" />
+-</LinearLayout>
++</FrameLayout>
+diff --git a/packages/SystemUI/res/layout/status_bar_notification_footer.xml b/packages/SystemUI/res/layout/status_bar_notification_footer.xml
+index 856d76f5..e90638f9 100644
+--- a/packages/SystemUI/res/layout/status_bar_notification_footer.xml
++++ b/packages/SystemUI/res/layout/status_bar_notification_footer.xml
+@@ -39,11 +39,18 @@
+             style="@android:style/Widget.Material.Button.Borderless"
+             android:id="@+id/dismiss_text"
+             android:layout_width="wrap_content"
+-            android:layout_height="wrap_content"
++            android:layout_height="36dp"
+             android:layout_gravity="end"
++            android:layout_marginEnd="8dp"
++            android:minWidth="0dp"
++            android:minHeight="0dp"
++            android:paddingStart="18dp"
++            android:paddingEnd="18dp"
++            android:background="@drawable/notification_clear_all_pill"
+             android:focusable="true"
++            android:textAllCaps="false"
+             android:contentDescription="@string/accessibility_clear_all"
+             android:text="@string/clear_all_notifications_text"
+-            android:textColor="?attr/wallpaperTextColor"/>
++            android:textColor="@color/qs_tile_label_inactive"/>
+     </com.android.systemui.statusbar.AlphaOptimizedFrameLayout>
+ </com.android.systemui.statusbar.FooterView>
+diff --git a/packages/SystemUI/res/layout/status_bar_toggle_slider.xml b/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
+index 942f3dd0..7eac6fc2 100644
+--- a/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
++++ b/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
+@@ -31,19 +31,30 @@
+     <com.android.systemui.settings.ToggleSeekBar
+         android:id="@+id/slider"
+         android:layout_width="0dp"
+-        android:layout_height="wrap_content"
++        android:layout_height="40dp"
+         android:layout_toEndOf="@id/toggle"
+         android:layout_centerVertical="true"
+         android:layout_alignParentStart="true"
+         android:layout_alignParentEnd="true"
+-        android:paddingStart="20dp"
+-        android:paddingEnd="20dp"
+-        android:paddingTop="16dp"
+-        android:paddingBottom="16dp"
++        android:paddingStart="0dp"
++        android:paddingEnd="0dp"
++        android:paddingTop="0dp"
++        android:paddingBottom="0dp"
+         android:thumb="@drawable/ic_brightness_thumb"
++        android:thumbOffset="0dp"
+         android:progressDrawable="@drawable/brightness_progress_drawable"
+         android:splitTrack="false"
+         />
++    <ImageView
++        android:layout_width="20dp"
++        android:layout_height="20dp"
++        android:layout_alignStart="@id/slider"
++        android:layout_centerVertical="true"
++        android:layout_marginStart="14dp"
++        android:src="@drawable/ic_qs_brightness_auto_off"
++        android:tint="@color/qs_brightness_icon_tint"
++        android:importantForAccessibility="no"
++        />
+     <TextView
+         android:id="@+id/label"
+         android:layout_width="0dp"
+diff --git a/packages/SystemUI/res/values-in/cm_strings.xml b/packages/SystemUI/res/values-in/cm_strings.xml
+index 9310ecd5..92b71765 100644
+--- a/packages/SystemUI/res/values-in/cm_strings.xml
++++ b/packages/SystemUI/res/values-in/cm_strings.xml
+@@ -21,6 +21,7 @@
+     <string name="global_action_restart_system">Sistem</string>
+     <string name="global_action_restart_recovery">Recovery</string>
+     <string name="global_action_restart_bootloader">Bootloader</string>
++    <string name="global_action_fastboot">Fastboot</string>
+     <string name="global_action_restart_download">Download</string>
+     <string name="global_action_restart_progress">Memulai ulang\u2026</string>
+     <string name="global_action_restart_recovery_progress">Memulai ulang ke mode recovery</string>
+diff --git a/packages/SystemUI/res/values/cm_strings.xml b/packages/SystemUI/res/values/cm_strings.xml
+index ec1739d0..c5878f5d 100644
+--- a/packages/SystemUI/res/values/cm_strings.xml
++++ b/packages/SystemUI/res/values/cm_strings.xml
+@@ -25,6 +25,8 @@
+     <string name="global_action_restart_recovery">Recovery</string>
+     <!-- Button to restart the device into bootloader mode, within the Restart Options dialog -->
+     <string name="global_action_restart_bootloader">Bootloader</string>
++    <!-- Button to restart the device into fastboot mode, directly in the power menu -->
++    <string name="global_action_fastboot">Fastboot</string>
+     <!-- Button to restart the device into download mode, within the Restart Options dialog -->
+     <string name="global_action_restart_download">Download</string>
+ 
+diff --git a/packages/SystemUI/res/values/colors.xml b/packages/SystemUI/res/values/colors.xml
+index 07f1ee08..39bf39e6 100644
+--- a/packages/SystemUI/res/values/colors.xml
++++ b/packages/SystemUI/res/values/colors.xml
+@@ -74,28 +74,28 @@
+     <color name="notification_material_background_color">@*android:color/notification_material_background_color</color>
+ 
+     <!-- The color of the material notification background when dimmed -->
+-    <color name="notification_material_background_dimmed_color">#ccffffff</color>
++    <color name="notification_material_background_dimmed_color">#ff1c1c1f</color>
+ 
+     <!-- The color of the material notification background when dark -->
+-    <color name="notification_material_background_dark_color">#ff333333</color>
++    <color name="notification_material_background_dark_color">#ff1c1c1f</color>
+ 
+     <!-- The color of the dividing line between grouped notifications. -->
+-    <color name="notification_divider_color">#FF616161</color>
++    <color name="notification_divider_color">#00000000</color>
+ 
+     <!-- The background color of the notification shade -->
+-    <color name="notification_shade_background_color">#ffeeeeee</color>
++    <color name="notification_shade_background_color">#ff0e0e10</color>
+ 
+     <!-- The color of the ripples on the untinted notifications -->
+-    <color name="notification_ripple_untinted_color">#28000000</color>
++    <color name="notification_ripple_untinted_color">#28ffffff</color>
+ 
+     <!-- The color of the ripples on the tinted notifications -->
+     <color name="notification_ripple_tinted_color">#30ffffff</color>
+ 
+     <!-- The color of the gear shown behind a notification -->
+-    <color name="notification_gear_color">#ff757575</color>
++    <color name="notification_gear_color">#ffb0b0b6</color>
+ 
+     <!-- The "inside" of a notification, reached via longpress -->
+-    <color name="notification_guts_bg_color">#f8f9fa</color>
++    <color name="notification_guts_bg_color">#ff1c1c1f</color>
+ 
+     <color name="assist_orb_color">#ffffff</color>
+ 
+@@ -166,5 +166,27 @@
+     <color name="fingerprint_dialog_fingerprint_color">#ff008577</color> <!-- teal -->
+ 
+     <!-- Logout button -->
+-    <color name="logout_button_bg_color">#ccffffff</color>
++    <color name="logout_button_bg_color">#ff1c1c1f</color>
++
++    <!-- Quick settings monochrome palette -->
++    <color name="qs_panel_solid_bg">#ff0e0e10</color>
++    <color name="qs_tile_bg_active">#ffffffff</color>
++    <color name="qs_tile_bg_inactive">#ff1c1c1f</color>
++    <color name="qs_tile_bg_unavailable">#ff141416</color>
++    <color name="qs_tile_icon_active">#ff0a0a0a</color>
++    <color name="qs_tile_icon_inactive">#ffffffff</color>
++    <color name="qs_tile_label_active">#ff0a0a0a</color>
++    <color name="qs_tile_label_secondary_active">#ff55555a</color>
++    <color name="qs_tile_label_inactive">#ffffffff</color>
++    <color name="qs_tile_label_secondary_inactive">#ff9e9ea4</color>
++    <color name="qs_brightness_track_bg">#ff222226</color>
++    <color name="qs_brightness_fill">#ffffffff</color>
++    <color name="qs_brightness_icon_tint">#ff0a0a0a</color>
++
++    <!-- Power menu monochrome palette -->
++    <color name="power_menu_bg">#ff141416</color>
++    <color name="power_menu_item_bg">#ff222226</color>
++    <color name="power_menu_item_fg">#ffffffff</color>
++    <color name="power_menu_fastboot_bg">#ffffffff</color>
++    <color name="power_menu_fastboot_fg">#ff0a0a0a</color>
+ </resources>
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index 6ff6e827..fa8ffd47 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -108,17 +108,17 @@
+     <bool name="quick_settings_wide">false</bool>
+ 
+     <!-- The number of columns in the QuickSettings -->
+-    <integer name="quick_settings_num_columns">3</integer>
++    <integer name="quick_settings_num_columns">2</integer>
+ 
+     <!-- The number of rows in the QuickSettings -->
+-    <integer name="quick_settings_num_rows">1</integer>
++    <integer name="quick_settings_num_rows">4</integer>
+ 
+     <!-- The number of columns that the top level tiles span in the QuickSettings -->
+     <integer name="quick_settings_user_time_settings_tile_span">1</integer>
+ 
+     <!-- The default tiles to display in QuickSettings -->
+     <string name="quick_settings_tiles_default" translatable="false">
+-        wifi,bt,dnd,flashlight,rotation,battery,cell,airplane,cast
++        wifi,cell,bt,flashlight,rotation,battery,location,airplane
+     </string>
+ 
+     <!-- Tiles native to System UI. Order should match "quick_settings_tiles_default" -->
+@@ -406,7 +406,7 @@
+     <bool name="config_showNotificationGear">true</bool>
+ 
+     <!-- Whether or not a background should be drawn behind a notification. -->
+-    <bool name="config_drawNotificationBackground">true</bool>
++    <bool name="config_drawNotificationBackground">false</bool>
+ 
+     <!-- Whether or the notifications can be shown and dismissed with a drag. -->
+     <bool name="config_enableNotificationShadeDrag">true</bool>
+diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
+index a5093520..7ec83004 100644
+--- a/packages/SystemUI/res/values/dimens.xml
++++ b/packages/SystemUI/res/values/dimens.xml
+@@ -108,7 +108,7 @@
+     <dimen name="notification_max_heads_up_height_increased">188dp</dimen>
+ 
+     <!-- Side padding on the lockscreen on the side of notifications -->
+-    <dimen name="notification_side_paddings">4dp</dimen>
++    <dimen name="notification_side_paddings">12dp</dimen>
+ 
+     <!-- padding between the heads up and the statusbar -->
+     <dimen name="heads_up_status_bar_padding">8dp</dimen>
+@@ -345,13 +345,13 @@
+     <!-- The size of the gesture span needed to activate the "pull" notification expansion -->
+     <dimen name="pull_span_min">25dp</dimen>
+ 
+-    <dimen name="qs_tile_height">106dp</dimen>
+-    <dimen name="qs_tile_layout_margin_side">6dp</dimen>
+-    <dimen name="qs_tile_margin_horizontal">18dp</dimen>
+-    <dimen name="qs_tile_margin_vertical">24dp</dimen>
+-    <dimen name="qs_tile_margin_top_bottom">12dp</dimen>
+-    <dimen name="qs_tile_margin_top">18dp</dimen>
+-    <dimen name="qs_quick_tile_size">48dp</dimen>
++    <dimen name="qs_tile_height">72dp</dimen>
++    <dimen name="qs_tile_layout_margin_side">10dp</dimen>
++    <dimen name="qs_tile_margin_horizontal">12dp</dimen>
++    <dimen name="qs_tile_margin_vertical">12dp</dimen>
++    <dimen name="qs_tile_margin_top_bottom">8dp</dimen>
++    <dimen name="qs_tile_margin_top">14dp</dimen>
++    <dimen name="qs_quick_tile_size">50dp</dimen>
+     <!-- Width for the spacer, used between QS tiles. -->
+     <dimen name="qs_quick_tile_space_width">0dp</dimen>
+     <dimen name="qs_quick_tile_padding">12dp</dimen>
+@@ -359,8 +359,8 @@
+     <dimen name="qs_header_tile_margin_horizontal">0dp</dimen>
+     <dimen name="qs_page_indicator_width">16dp</dimen>
+     <dimen name="qs_page_indicator_height">8dp</dimen>
+-    <dimen name="qs_tile_icon_size">24dp</dimen>
+-    <dimen name="qs_tile_text_size">12sp</dimen>
++    <dimen name="qs_tile_icon_size">22dp</dimen>
++    <dimen name="qs_tile_text_size">13sp</dimen>
+     <dimen name="qs_tile_divider_height">1dp</dimen>
+     <dimen name="qs_panel_padding">16dp</dimen>
+     <dimen name="qs_dual_tile_height">112dp</dimen>
+@@ -424,8 +424,8 @@
+     <!-- Padding between subtitles and the following text in the QSFooter dialog -->
+     <dimen name="qs_footer_dialog_subtitle_padding">20dp</dimen>
+ 
+-    <dimen name="seek_bar_height">3dp</dimen>
+-    <dimen name="seek_bar_corner_radius">3dp</dimen>
++    <dimen name="seek_bar_height">40dp</dimen>
++    <dimen name="seek_bar_corner_radius">20dp</dimen>
+ 
+     <!-- Zen mode panel: condition item button padding -->
+     <dimen name="zen_mode_condition_detail_button_padding">8dp</dimen>
+@@ -452,7 +452,7 @@
+     <dimen name="z_distance_between_notifications">0.5dp</dimen>
+ 
+     <!-- The height of the divider between the individual notifications. -->
+-    <dimen name="notification_divider_height">0.5dp</dimen>
++    <dimen name="notification_divider_height">8dp</dimen>
+ 
+     <!-- The corner radius of the shadow behind the notification. -->
+     <dimen name="notification_shadow_radius">0dp</dimen>
+diff --git a/packages/SystemUI/res/values/styles.xml b/packages/SystemUI/res/values/styles.xml
+index 78fe3788..5fbb1f95 100644
+--- a/packages/SystemUI/res/values/styles.xml
++++ b/packages/SystemUI/res/values/styles.xml
+@@ -346,6 +346,13 @@
+         <item name="lightIconTheme">@style/QSIconTheme</item>
+         <item name="darkIconTheme">@style/QSIconTheme</item>
+         <item name="android:windowIsFloating">true</item>
++        <item name="android:textColorPrimary">#ffffffff</item>
++        <item name="android:textColorSecondary">#ff9e9ea4</item>
++        <item name="android:textColorTertiary">#ff707075</item>
++        <item name="android:colorForeground">#ffffffff</item>
++        <item name="android:colorAccent">#ffffffff</item>
++        <item name="android:colorControlActivated">#ffffffff</item>
++        <item name="android:colorControlNormal">#ff9e9ea4</item>
+     </style>
+ 
+     <style name="systemui_theme_remote_input" parent="@android:style/Theme.DeviceDefault.Light">
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java
+index 40149464..ebef2c40 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java
+@@ -403,9 +403,9 @@ public class KeyguardStatusView extends GridLayout implements
+ 
+             clockView24 = DateFormat.getBestDateTimePattern(locale, clockView24Skel);
+ 
+-            // Use fancy colon.
+-            clockView24 = clockView24.replace(':', '\uee01');
+-            clockView12 = clockView12.replace(':', '\uee01');
++            // Use stacked two-line clock format.
++            clockView24 = "HH\nmm";
++            clockView12 = "hh\nmm";
+ 
+             cacheKey = key;
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java b/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java
+index 85ce6011..89d989ee 100644
+--- a/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java
++++ b/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java
+@@ -96,8 +96,8 @@ public class HardwareUiLayout extends LinearLayout implements Tunable {
+         mSeparatedViewBackground = new HardwareBgDrawable(mRoundedDivider, !mEdgeBleed,
+                 getContext());
+         if (mList != null) {
+-            mList.setBackground(mListBackground);
+-            mSeparatedView.setBackground(mSeparatedViewBackground);
++            mList.setBackgroundResource(R.drawable.power_menu_card_bg);
++            mSeparatedView.setBackgroundResource(R.drawable.power_menu_card_bg);
+             requestLayout();
+         }
+     }
+@@ -139,9 +139,9 @@ public class HardwareUiLayout extends LinearLayout implements Tunable {
+         if (mList == null) {
+             if (getChildCount() != 0) {
+                 mList = getChildAt(0);
+-                mList.setBackground(mListBackground);
++                mList.setBackgroundResource(R.drawable.power_menu_card_bg);
+                 mSeparatedView = getChildAt(1);
+-                mSeparatedView.setBackground(mSeparatedViewBackground);
++                mSeparatedView.setBackgroundResource(R.drawable.power_menu_card_bg);
+                 updateEdgeMargin(mEdgeBleed ? 0 : getEdgePadding());
+                 mOldHeight = mList.getMeasuredHeight();
+                 updateRotation();
+diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
+index 2b255f0b..5e57e4cd 100644
+--- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
++++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
+@@ -423,10 +423,11 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
+ 
+         mItems = new ArrayList<Action>();
+ 
+-        // Always add the power off and restart options if we're not in advanced restart submenu
++        // Always add the power off, restart, and fastboot options if we're not in advanced restart submenu
+         if (!mIsRestartMenu) {
+             mItems.add(new PowerAction());
+             mItems.add(new RestartAction());
++            mItems.add(new FastbootAction());
+         }
+ 
+         ArraySet<String> addedKeys = new ArraySet<String>();
+@@ -702,6 +703,28 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
+         }
+     }
+ 
++    private final class FastbootAction extends SinglePressAction {
++        private FastbootAction() {
++            super(com.android.systemui.R.drawable.ic_lock_restart_bootloader,
++                    com.android.systemui.R.string.global_action_fastboot);
++        }
++
++        @Override
++        public boolean showDuringKeyguard() {
++            return true;
++        }
++
++        @Override
++        public boolean showBeforeProvisioning() {
++            return true;
++        }
++
++        @Override
++        public void onPress() {
++            mWindowManagerFuncs.reboot(false, PowerManager.REBOOT_BOOTLOADER);
++        }
++    }
++
+     private final class RestartDownloadAction extends SinglePressAction {
+         private RestartDownloadAction() {
+             super(com.android.systemui.R.drawable.ic_lock_restart_bootloader,
+@@ -1168,9 +1191,19 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
+         public View getView(int position, View convertView, ViewGroup parent) {
+             Action action = getItem(position);
+             View view = action.create(mContext, convertView, parent, LayoutInflater.from(mContext));
+-            // Only the two top items get white background.
+-            if (position == 2 && !mIsRestartMenu) {
+-                HardwareUiLayout.get(parent).setDivisionView(view);
++            if (action instanceof FastbootAction) {
++                view.setBackgroundResource(
++                        com.android.systemui.R.drawable.power_menu_fastboot_bg);
++                int fg = mContext.getColor(
++                        com.android.systemui.R.color.power_menu_fastboot_fg);
++                ImageView icon = view.findViewById(R.id.icon);
++                if (icon != null) {
++                    icon.setImageTintList(android.content.res.ColorStateList.valueOf(fg));
++                }
++                TextView message = view.findViewById(R.id.message);
++                if (message != null) {
++                    message.setTextColor(fg);
++                }
+             }
+             return view;
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java b/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java
+index aa2f8d17..e84a8482 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java
+@@ -52,10 +52,7 @@ public class PageIndicator extends ViewGroup {
+         while (numPages < getChildCount()) {
+             removeViewAt(getChildCount() - 1);
+         }
+-        TypedArray array = getContext().obtainStyledAttributes(
+-                new int[]{android.R.attr.colorControlActivated});
+-        int color = array.getColor(0, 0);
+-        array.recycle();
++        int color = getContext().getColor(R.color.qs_tile_label_inactive);
+         while (numPages > getChildCount()) {
+             ImageView v = new ImageView(mContext);
+             v.setImageResource(R.drawable.minor_a_b);
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
+index 9feb0fc3..3cbd7d16 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
+@@ -149,7 +149,7 @@ public class QuickQSPanel extends QSPanel {
+     };
+ 
+     public static int getNumQuickTiles(Context context) {
+-        return Dependency.get(TunerService.class).getValue(NUM_QUICK_TILES, 6);
++        return Dependency.get(TunerService.class).getValue(NUM_QUICK_TILES, 5);
+     }
+ 
+     void setDisabledByPolicy(boolean disabled) {
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
+index bfa54820..bccde516 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
+@@ -102,7 +102,7 @@ public class QSCustomizer extends LinearLayout implements OnMenuItemClickListene
+         mToolbar.getMenu().add(Menu.NONE, MENU_RESET, 0,
+                 mContext.getString(com.android.internal.R.string.reset));
+         mToolbar.setTitle(R.string.qs_edit);
+-        int accentColor = Utils.getColorAttr(context, android.R.attr.colorAccent);
++        int accentColor = getContext().getColor(R.color.qs_tile_label_inactive);
+         mToolbar.setTitleTextColor(accentColor);
+         mToolbar.getNavigationIcon().setTint(accentColor);
+         mToolbar.getOverflowIcon().setTint(accentColor);
+@@ -111,7 +111,7 @@ public class QSCustomizer extends LinearLayout implements OnMenuItemClickListene
+         mTileQueryHelper = new TileQueryHelper(context, mTileAdapter);
+         mRecyclerView.setAdapter(mTileAdapter);
+         mTileAdapter.getItemTouchHelper().attachToRecyclerView(mRecyclerView);
+-        GridLayoutManager layout = new GridLayoutManager(getContext(), 3);
++        GridLayoutManager layout = new GridLayoutManager(getContext(), 2);
+         layout.setSpanSizeLookup(mTileAdapter.getSizeLookup());
+         mRecyclerView.setLayoutManager(layout);
+         mRecyclerView.addItemDecoration(mTileAdapter.getItemDecoration());
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java b/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
+index d5630acd..772df790 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
+@@ -488,7 +488,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+         @Override
+         public int getSpanSize(int position) {
+             final int type = getItemViewType(position);
+-            return type == TYPE_EDIT || type == TYPE_DIVIDER ? 3 : 1;
++            return type == TYPE_EDIT || type == TYPE_DIVIDER ? 2 : 1;
+         }
+     };
+ 
+@@ -496,10 +496,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+         private final ColorDrawable mDrawable;
+ 
+         private TileItemDecoration(Context context) {
+-            TypedArray ta =
+-                    context.obtainStyledAttributes(new int[]{android.R.attr.colorSecondary});
+-            mDrawable = new ColorDrawable(ta.getColor(0, 0));
+-            ta.recycle();
++            mDrawable = new ColorDrawable(context.getColor(R.color.power_menu_bg));
+         }
+ 
+ 
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
+index e7e756f8..92e3f168 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
+@@ -73,15 +73,16 @@ public class QSIconViewImpl extends QSIconView {
+         final int w = MeasureSpec.getSize(widthMeasureSpec);
+         final int iconSpec = exactly(mIconSizePx);
+         mIcon.measure(MeasureSpec.makeMeasureSpec(w, getIconMeasureMode()), iconSpec);
+-        setMeasuredDimension(w, mIcon.getMeasuredHeight() + mTilePaddingBelowIconPx);
++        setMeasuredDimension(w, mIcon.getMeasuredHeight());
+     }
+ 
+     @Override
+     protected void onLayout(boolean changed, int l, int t, int r, int b) {
+         final int w = getMeasuredWidth();
+-        int top = 0;
++        final int h = getMeasuredHeight();
++        final int iconTop = (h - mIcon.getMeasuredHeight()) / 2;
+         final int iconLeft = (w - mIcon.getMeasuredWidth()) / 2;
+-        layout(mIcon, iconLeft, top);
++        layout(mIcon, iconLeft, iconTop);
+     }
+ 
+     public void setIcon(QSTile.State state) {
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
+index ac111ee6..fe67734c 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
+@@ -47,7 +47,7 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+ 
+     private static final String TAG = "QSTileBaseView";
+     private final H mHandler = new H();
+-    private final FrameLayout mIconFrame;
++    protected final FrameLayout mIconFrame;
+     protected QSIconView mIcon;
+     protected RippleDrawable mRipple;
+     private Drawable mTileBackground;
+@@ -56,7 +56,7 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+     private boolean mCollapsedView;
+     private boolean mClicked;
+ 
+-    private final ImageView mBg;
++    protected final ImageView mBg;
+     private final int mColorActive;
+     private final int mColorInactive;
+     private final int mColorDisabled;
+@@ -81,8 +81,8 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+         mIconFrame.addView(mBg);
+         mIcon = icon;
+         FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+-        params.setMargins(0, padding, 0, padding);
++                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
++                Gravity.CENTER);
+         mIconFrame.addView(mIcon, params);
+         mIconFrame.setClipChildren(false);
+         mIconFrame.setClipToPadding(false);
+@@ -94,10 +94,9 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+         setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+         setBackground(mTileBackground);
+ 
+-        mColorActive = Utils.getColorAttr(context, android.R.attr.colorAccent);
+-        mColorDisabled = Utils.getDisabled(context,
+-                Utils.getColorAttr(context, android.R.attr.textColorTertiary));
+-        mColorInactive = Utils.getColorAttr(context, android.R.attr.textColorSecondary);
++        mColorActive = context.getColor(R.color.qs_tile_bg_active);
++        mColorDisabled = context.getColor(R.color.qs_tile_bg_unavailable);
++        mColorInactive = context.getColor(R.color.qs_tile_bg_inactive);
+ 
+         setPadding(0, 0, 0, 0);
+         setClipChildren(false);
+@@ -210,11 +209,12 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+         return true;
+     }
+ 
+-    private int getCircleColor(int state) {
++    protected int getCircleColor(int state) {
+         switch (state) {
+             case Tile.STATE_ACTIVE:
+                 return mColorActive;
+             case Tile.STATE_INACTIVE:
++                return mColorInactive;
+             case Tile.STATE_UNAVAILABLE:
+                 return mColorDisabled;
+             default:
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java
+index 022a2b4a..325e9027 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java
+@@ -43,6 +43,7 @@ import com.android.settingslib.RestrictedLockUtils;
+ import com.android.settingslib.Utils;
+ import com.android.systemui.Dependency;
+ import com.android.systemui.Prefs;
++import com.android.systemui.R;
+ import com.android.systemui.plugins.ActivityStarter;
+ import com.android.systemui.plugins.qs.DetailAdapter;
+ import com.android.systemui.plugins.qs.QSIconView;
+@@ -377,12 +378,11 @@ public abstract class QSTileImpl<TState extends State> implements QSTile {
+     public static int getColorForState(Context context, int state) {
+         switch (state) {
+             case Tile.STATE_UNAVAILABLE:
+-                return Utils.getDisabled(context,
+-                        Utils.getColorAttr(context, android.R.attr.textColorSecondary));
++                return context.getColor(R.color.qs_tile_disabled_color);
+             case Tile.STATE_INACTIVE:
+-                return Utils.getColorAttr(context, android.R.attr.textColorSecondary);
++                return context.getColor(R.color.qs_tile_icon_inactive);
+             case Tile.STATE_ACTIVE:
+-                return Utils.getColorAttr(context, android.R.attr.colorPrimary);
++                return context.getColor(R.color.qs_tile_icon_active);
+             default:
+                 Log.e("QSTile", "Invalid state " + state);
+                 return 0;
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
+index 5157534c..428485a6 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
+@@ -15,7 +15,9 @@
+ package com.android.systemui.qs.tileimpl;
+ 
+ import android.content.Context;
++import android.content.res.ColorStateList;
+ import android.content.res.Configuration;
++import android.graphics.drawable.GradientDrawable;
+ import android.service.quicksettings.Tile;
+ import android.text.SpannableStringBuilder;
+ import android.text.TextUtils;
+@@ -46,6 +48,7 @@ public class QSTileView extends QSTileBaseView {
+     private ViewGroup mLabelContainer;
+     private View mExpandIndicator;
+     private View mExpandSpace;
++    private GradientDrawable mPillBackground;
+ 
+     public QSTileView(Context context, QSIconView icon) {
+         this(context, icon, false);
+@@ -60,8 +63,39 @@ public class QSTileView extends QSTileBaseView {
+         setClickable(true);
+         setId(View.generateViewId());
+         createLabel();
+-        setOrientation(VERTICAL);
+-        setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
++
++        if (!collapsedView) {
++            float density = context.getResources().getDisplayMetrics().density;
++            int padH = (int) (16 * density);
++            int padV = (int) (12 * density);
++            int iconSize = (int) (32 * density);
++            int iconMarginEnd = (int) (12 * density);
++
++            setOrientation(HORIZONTAL);
++            setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
++            setPadding(padH, padV, padH, padV);
++
++            mBg.setVisibility(View.GONE);
++            LayoutParams iconParams = new LayoutParams(iconSize, iconSize);
++            iconParams.gravity = Gravity.CENTER_VERTICAL;
++            iconParams.setMarginEnd(iconMarginEnd);
++            mIconFrame.setLayoutParams(iconParams);
++            android.widget.FrameLayout.LayoutParams innerIconParams =
++                    new android.widget.FrameLayout.LayoutParams(
++                            ViewGroup.LayoutParams.WRAP_CONTENT,
++                            ViewGroup.LayoutParams.WRAP_CONTENT,
++                            Gravity.CENTER);
++            mIcon.setLayoutParams(innerIconParams);
++
++            mPillBackground = new GradientDrawable();
++            mPillBackground.setShape(GradientDrawable.RECTANGLE);
++            mPillBackground.setCornerRadius(20 * density);
++            mPillBackground.setColor(context.getColor(R.color.qs_tile_bg_inactive));
++            setBackground(mPillBackground);
++        } else {
++            setOrientation(VERTICAL);
++            setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
++        }
+     }
+ 
+     TextView getLabel() {
+@@ -135,10 +169,33 @@ public class QSTileView extends QSTileBaseView {
+             mLabelContainer.setLongClickable(dualTarget);
+             mLabelContainer.setBackground(dualTarget ? newTileBackground() : null);
+         }
++        if (mPillBackground != null) {
++            mPillBackground.setColor(getCircleColor(state.state));
++            int primaryColor = state.state == Tile.STATE_ACTIVE
++                    ? getContext().getColor(R.color.qs_tile_label_active)
++                    : getContext().getColor(R.color.qs_tile_label_inactive);
++            int secondaryColor = state.state == Tile.STATE_ACTIVE
++                    ? getContext().getColor(R.color.qs_tile_label_secondary_active)
++                    : getContext().getColor(R.color.qs_tile_label_secondary_inactive);
++            mLabel.setTextColor(primaryColor);
++            mSecondLine.setTextColor(secondaryColor);
++            if (mExpandIndicator instanceof ImageView) {
++                ((ImageView) mExpandIndicator).setImageTintList(
++                        ColorStateList.valueOf(primaryColor));
++            }
++        }
+         mLabel.setEnabled(!state.disabledByPolicy);
+         mPadLock.setVisibility(state.disabledByPolicy ? View.VISIBLE : View.GONE);
+     }
+ 
++    @Override
++    public void setClickable(boolean clickable) {
++        super.setClickable(clickable);
++        if (mPillBackground != null) {
++            setBackground(mPillBackground);
++        }
++    }
++
+     @Override
+     public void init(OnClickListener click, OnClickListener secondaryClick,
+             OnLongClickListener longClick) {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java b/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java
+index 6a387971..d159aa53 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java
+@@ -460,17 +460,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView
+     }
+ 
+     private void updateOutlineAlpha() {
+-        if (mDark) {
+-            setOutlineAlpha(0f);
+-            return;
+-        }
+-        float alpha = NotificationStackScrollLayout.BACKGROUND_ALPHA_DIMMED;
+-        alpha = (alpha + (1.0f - alpha) * mNormalBackgroundVisibilityAmount);
+-        alpha *= mShadowAlpha;
+-        if (mFadeInFromDarkAnimator != null) {
+-            alpha *= mFadeInFromDarkAnimator.getAnimatedFraction();
+-        }
+-        setOutlineAlpha(alpha);
++        setOutlineAlpha(0f);
+     }
+ 
+     public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
+diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
+index 63bff111..c79be297 100644
+--- a/services/core/java/com/android/server/pm/PackageManagerService.java
++++ b/services/core/java/com/android/server/pm/PackageManagerService.java
+@@ -4117,8 +4117,9 @@ public class PackageManagerService extends IPackageManager.Stub
+                 });
+             }
+ 
+-            PackageInfo packageInfo = PackageParser.generatePackageInfo(p, gids, flags,
+-                    ps.firstInstallTime, ps.lastUpdateTime, permissions, state, userId);
++            PackageInfo packageInfo = mayFakeSignature(p, PackageParser.generatePackageInfo(p, gids, flags,
++                ps.firstInstallTime, ps.lastUpdateTime, permissions, state, userId),
++                permissions);
+ 
+             if (packageInfo == null) {
+                 return null;
+@@ -4169,6 +4170,24 @@ public class PackageManagerService extends IPackageManager.Stub
+         }
+     }
+ 
++    private PackageInfo mayFakeSignature(PackageParser.Package p, PackageInfo pi,
++            Set<String> permissions) {
++        try {
++            if (permissions.contains("android.permission.FAKE_PACKAGE_SIGNATURE")
++                    && p.applicationInfo.targetSdkVersion > Build.VERSION_CODES.LOLLIPOP_MR1
++                    && p.mAppMetaData != null) {
++                String sig = p.mAppMetaData.getString("fake-signature");
++                if (sig != null) {
++                    pi.signatures = new Signature[] {new Signature(sig)};
++                }
++            }
++        } catch (Throwable t) {
++            // We should never die because of any failures, this is system code!
++            Log.w("PackageManagerService.FAKE_PACKAGE_SIGNATURE", t);
++	}
++        return pi;
++    }
++
+     @Override
+     public void checkPackageStartable(String packageName, int userId) {
+         final int callingUid = Binder.getCallingUid();

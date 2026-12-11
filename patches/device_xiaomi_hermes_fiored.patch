@@ -1,0 +1,251 @@
+diff --git a/device.mk b/device.mk
+index da180c8..0806a7f 100755
+--- a/device.mk
++++ b/device.mk
+@@ -31,7 +31,6 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
+ # Apps
+ PRODUCT_PACKAGES += \
+     Snap \
+-    FootejCamera2 \
+     SpectrumSuper \
+     init.spectrum \
+     privapp-permissions-com.hq.spectrumsuper
+diff --git a/include/camera/MtkCameraParameters.h b/include/camera/MtkCameraParameters.h
+index 9072f26..42f0a3f 100644
+--- a/include/camera/MtkCameraParameters.h
++++ b/include/camera/MtkCameraParameters.h
+@@ -171,6 +171,9 @@ public:
+     static const char KEY_SUPPORTED_ZSD_MODE[];
+     static const char KEY_AWB2PASS[];
+     static const char KEY_AF_LAMP_MODE [];
++    static const char KEY_SNAPSHOT_PICTURE_FLIP[];
++    static const char FLASH_MODE_TORCH1[];
++    static const char FLASH_MODE_TORCH2[];
+ 
+     static const char KEY_STEREO_3D_PREVIEW_SIZE[];
+     static const char KEY_STEREO_3D_PICTURE_SIZE[];
+@@ -427,6 +430,7 @@ public:
+ 
+     // KEY for c_shot indicator
+     static const char KEY_CSHOT_INDICATOR[];
++    static const char KEY_SHUTTER_VALUE[];
+ 
+     // KEY for [Engineer Mode] Add new camera paramters for new requirements
+     static const char KEY_ENG_AE_ENABLE[];
+@@ -644,4 +648,4 @@ public:     ////    on/off => FIXME: should be replaced with TRUE[]
+ 
+ }; // namespace android
+ 
+-#endif
+\ No newline at end of file
++#endif
+diff --git a/include/hardware/audio.h b/include/hardware/audio.h
+index f0e4890..603b91f 100755
+--- a/include/hardware/audio.h
++++ b/include/hardware/audio.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2011 The Android Open Source Project
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -91,6 +91,17 @@ __BEGIN_DECLS
+ /* Bluetooth SCO wideband */
+ #define AUDIO_PARAMETER_KEY_BT_SCO_WB "bt_wbs"
+ 
++/* BT SCO headset name for debug */
++#define AUDIO_PARAMETER_KEY_BT_SCO_HEADSET_NAME "bt_headset_name"
++
++/* BT SCO HFP control */
++#define AUDIO_PARAMETER_KEY_HFP_ENABLE            "hfp_enable"
++#define AUDIO_PARAMETER_KEY_HFP_SET_SAMPLING_RATE "hfp_set_sampling_rate"
++#define AUDIO_PARAMETER_KEY_HFP_VOLUME            "hfp_volume"
++
++/* Set screen orientation */
++#define AUDIO_PARAMETER_KEY_ROTATION "rotation"
++
+ /**
+  *  audio stream parameters
+  */
+@@ -201,13 +212,24 @@ typedef enum {
+                                    give time for gapless track switch */
+ } audio_drain_type_t;
+ 
++typedef struct source_metadata {
++    size_t track_count;
++    /** Array of metadata of each track connected to this source. */
++    struct playback_track_metadata* tracks;
++} source_metadata_t;
++
++typedef struct sink_metadata {
++    size_t track_count;
++    /** Array of metadata of each track connected to this sink. */
++    struct record_track_metadata* tracks;
++} sink_metadata_t;
++
+ /**
+  * audio_stream_out is the abstraction interface for the audio output hardware.
+  *
+  * It provides information about various properties of the audio output
+  * hardware driver.
+  */
+-
+ struct audio_stream_out {
+     /**
+      * Common methods of the audio stream out.  This *must* be the first member of audio_stream_out
+@@ -392,6 +414,13 @@ struct audio_stream_out {
+      */
+     int (*get_mmap_position)(const struct audio_stream_out *stream,
+                              struct audio_mmap_position *position);
++
++    /**
++     * Called when the metadata of the stream's source has been changed.
++     * @param source_metadata Description of the audio that is played by the clients.
++     */
++    void (*update_source_metadata)(struct audio_stream_out *stream,
++                                   const struct source_metadata* source_metadata);
+ };
+ typedef struct audio_stream_out audio_stream_out_t;
+ 
+@@ -501,6 +530,31 @@ struct audio_stream_in {
+      */
+     int (*get_mmap_position)(const struct audio_stream_in *stream,
+                              struct audio_mmap_position *position);
++
++    /**
++     * Called by the framework to read active microphones
++     *
++     * \param[in] stream the stream object.
++     * \param[out] mic_array Pointer to first element on array with microphone info
++     * \param[out] mic_count When called, this holds the value of the max number of elements
++     *                       allowed in the mic_array. The actual number of elements written
++     *                       is returned here.
++     *                       if mic_count is passed as zero, mic_array will not be populated,
++     *                       and mic_count will return the actual number of active microphones.
++     *
++     * \return 0 if the microphone array is successfully filled.
++     *         -ENOSYS if there is an error filling the data
++     */
++    int (*get_active_microphones)(const struct audio_stream_in *stream,
++                                  struct audio_microphone_characteristic_t *mic_array,
++                                  size_t *mic_count);
++
++    /**
++     * Called when the metadata of the stream's sink has been changed.
++     * @param sink_metadata Description of the audio that is recorded by the clients.
++     */
++    void (*update_sink_metadata)(struct audio_stream_in *stream,
++                                 const struct sink_metadata* sink_metadata);
+ };
+ typedef struct audio_stream_in audio_stream_in_t;
+ 
+@@ -682,6 +736,25 @@ struct audio_hw_device {
+     void (*close_input_stream)(struct audio_hw_device *dev,
+                                struct audio_stream_in *stream_in);
+ 
++    /**
++     * Called by the framework to read available microphones characteristics.
++     *
++     * \param[in] dev the hw_device object.
++     * \param[out] mic_array Pointer to first element on array with microphone info
++     * \param[out] mic_count When called, this holds the value of the max number of elements
++     *                       allowed in the mic_array. The actual number of elements written
++     *                       is returned here.
++     *                       if mic_count is passed as zero, mic_array will not be populated,
++     *                       and mic_count will return the actual number of microphones in the
++     *                       system.
++     *
++     * \return 0 if the microphone array is successfully filled.
++     *         -ENOSYS if there is an error filling the data
++     */
++    int (*get_microphones)(const struct audio_hw_device *dev,
++                           struct audio_microphone_characteristic_t *mic_array,
++                           size_t *mic_count);
++
+     /** This method dumps the state of the audio hardware */
+     int (*dump)(const struct audio_hw_device *dev, int fd);
+ 
+diff --git a/phone-xxhdpi-2048-dalvik-heap.mk b/phone-xxhdpi-2048-dalvik-heap.mk
+index 9489593..324e883 100644
+--- a/phone-xxhdpi-2048-dalvik-heap.mk
++++ b/phone-xxhdpi-2048-dalvik-heap.mk
+@@ -18,7 +18,7 @@
+ # 192m of RAM gives enough space for 5 8 megapixel camera bitmaps in RAM.
+ 
+ PRODUCT_PROPERTY_OVERRIDES += \
+-    dalvik.vm.heapstartsize=16m \
++    dalvik.vm.heapstartsize=8m \
+     dalvik.vm.heapgrowthlimit=192m \
+     dalvik.vm.heapsize=512m \
+     dalvik.vm.heaptargetutilization=0.75 \
+diff --git a/prebuilt/SpectrumSuper/init.spectrum.rc b/prebuilt/SpectrumSuper/init.spectrum.rc
+index 25ced4f..5aa78a1 100644
+--- a/prebuilt/SpectrumSuper/init.spectrum.rc
++++ b/prebuilt/SpectrumSuper/init.spectrum.rc
+@@ -20,8 +20,8 @@ on property:init.svc.bootanim=running
+     
+ ### Initialization ###
+ on property:sys.boot_completed=1
+-# Switch back to cfq
+-    write /sys/block/mmcblk0/queue/scheduler cfq
++# Switch back to zen
++    write /sys/block/mmcblk0/queue/scheduler zen
+ # Enable Spectrum support
+     setprop spectrum.support 1
+ # Add kernel name
+@@ -169,11 +169,11 @@ on property:persist.spectrum.profile=3
+     # Configure governor settings for cluster
+     write /sys/devices/system/cpu/cpufreq/interactive/above_hispeed_delay 20000
+     write /sys/devices/system/cpu/cpufreq/interactive/boost 0
+-    write /sys/devices/system/cpu/cpufreq/interactive/boostpulse_duration 20000
+-    write /sys/devices/system/cpu/cpufreq/interactive/go_hispeed_load 99
+-    write /sys/devices/system/cpu/cpufreq/interactive/hispeed_freq 1183000
+-    write /sys/devices/system/cpu/cpufreq/interactive/min_sample_time 20000
+-    write /sys/devices/system/cpu/cpufreq/interactive/target_loads 90
++    write /sys/devices/system/cpu/cpufreq/interactive/boostpulse_duration 40000
++    write /sys/devices/system/cpu/cpufreq/interactive/go_hispeed_load 85
++    write /sys/devices/system/cpu/cpufreq/interactive/hispeed_freq 1469000
++    write /sys/devices/system/cpu/cpufreq/interactive/min_sample_time 40000
++    write /sys/devices/system/cpu/cpufreq/interactive/target_loads "80 1183000:85 1625000:90"
+     write /sys/devices/system/cpu/cpufreq/interactive/timer_rate 20000
+     write /sys/devices/system/cpu/cpufreq/interactive/timer_slack 80000
+ 
+diff --git a/prebuilt/SpectrumSuper/init.spectrum.sh b/prebuilt/SpectrumSuper/init.spectrum.sh
+index 9634e3e..92dc648 100644
+--- a/prebuilt/SpectrumSuper/init.spectrum.sh
++++ b/prebuilt/SpectrumSuper/init.spectrum.sh
+@@ -11,3 +11,15 @@ else
+     # Apply profile
+     setprop persist.spectrum.profile $SpectrumProfile
+ fi
++
++# Enable 1GB LZ4 ZRAM if not already active
++if ! grep -q zram0 /proc/swaps; then
++    echo 1 > /sys/block/zram0/reset
++    echo 4 > /sys/block/zram0/max_comp_streams
++    echo lz4 > /sys/block/zram0/comp_algorithm
++    echo 1073741824 > /sys/block/zram0/disksize
++    /system/bin/mkswap /dev/block/zram0
++    /system/bin/swapon /dev/block/zram0
++    echo 0 > /proc/sys/vm/page-cluster
++    echo 100 > /proc/sys/vm/swappiness
++fi
+diff --git a/props.mk b/props.mk
+index c299f04..2bf971f 100644
+--- a/props.mk
++++ b/props.mk
+@@ -38,3 +38,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
+     ro.mtk_world_phone=1 \
+     ro.telephony.default_network=9 \
+     ro.telephony.sim.count=2
++
++# Performance
++PRODUCT_PROPERTY_OVERRIDES += \
++    dalvik.vm.boot-dex2oat-threads=8 \
++    dalvik.vm.dex2oat-threads=4 \
++    ro.config.zram=true \
++    ro.lmk.critical_upgrade=true \
++    ro.lmk.downgrade_pressure=60 \
++    ro.lmk.upgrade_pressure=40 \
++    ro.sys.fw.bg_apps_limit=24
