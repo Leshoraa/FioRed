@@ -39,39 +39,3 @@ index 6059194..0df5e94 100644
  
  ####### JUST SOME ADD ON FROM OLD TREE ##############
  #######     CHECK THIS FOR ANY BUGS    ##############
-diff --git a/proprietary/vendor/etc/media_codecs.xml b/proprietary/vendor/etc/media_codecs.xml
-index e0e5a09..baf9d31 100644
---- a/proprietary/vendor/etc/media_codecs.xml
-+++ b/proprietary/vendor/etc/media_codecs.xml
-@@ -22,4 +22,12 @@
-     <Include href="media_codecs_google_audio.xml" />
-     <Include href="media_codecs_google_telephony.xml" />
-     <Include href="media_codecs_google_video_le.xml" />
-+    <Encoders>
-+        <MediaCodec name="OMX.google.h264.encoder" type="video/avc" update="true">
-+            <Limit name="size" min="16x16" max="1920x1080" />
-+            <Limit name="block-count" range="1-8160" />
-+            <Limit name="blocks-per-second" range="1-245760" />
-+            <Limit name="bitrate" range="1-12000000" />
-+        </MediaCodec>
-+    </Encoders>
- </MediaCodecs>
-diff --git a/proprietary/vendor/etc/media_codecs_mediatek_video.xml b/proprietary/vendor/etc/media_codecs_mediatek_video.xml
-index f87b403..f47e951 100644
---- a/proprietary/vendor/etc/media_codecs_mediatek_video.xml
-+++ b/proprietary/vendor/etc/media_codecs_mediatek_video.xml
-@@ -117,6 +117,7 @@
-             <Quirk name="requires-allocate-on-output-ports" />
-             <Limit name="concurrent-instances" max="16" />
-         </MediaCodec>
-+        <!-- Disabled due to out-of-order frame reordering bug on MT6795 Android 9
-         <MediaCodec name="OMX.MTK.VIDEO.ENCODER.AVC" type="video/avc" >
-             <Limit name="size" min="128x96" max="1920x1080" />
-             <Limit name="alignment" value="16x16" />
-@@ -125,5 +126,6 @@
-             <Quirk name="requires-allocate-on-output-ports" />
-             <Limit name="concurrent-instances" max="16" />
-         </MediaCodec>
-+        -->
-     </Encoders>
- </Included>
