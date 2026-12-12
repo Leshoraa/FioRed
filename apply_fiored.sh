@@ -12,6 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 git -C "$ROM_ROOT/frameworks/base" apply "$SCRIPT_DIR/patches/frameworks_base_fiored.patch"
 git -C "$ROM_ROOT/device/xiaomi/hermes" apply "$SCRIPT_DIR/patches/device_xiaomi_hermes_fiored.patch"
 git -C "$ROM_ROOT/vendor/xiaomi/hermes" apply "$SCRIPT_DIR/patches/vendor_xiaomi_hermes_fiored.patch"
+git -C "$ROM_ROOT/kernel/xiaomi/hermes" apply "$SCRIPT_DIR/patches/kernel_xiaomi_hermes_fiored.patch"
 
 mkdir -p \
     "$ROM_ROOT/device/xiaomi/hermes/overlay/frameworks/base/core/res/res/values" \

@@ -1,0 +1,142 @@
+diff --git a/arch/arm64/include/asm/unistd.h b/arch/arm64/include/asm/unistd.h
+index f67d0ec2..f661d304 100644
+--- a/arch/arm64/include/asm/unistd.h
++++ b/arch/arm64/include/asm/unistd.h
+@@ -43,7 +43,7 @@
+ #define __ARM_NR_compat_cacheflush	(__ARM_NR_COMPAT_BASE+2)
+ #define __ARM_NR_compat_set_tls		(__ARM_NR_COMPAT_BASE+5)
+ 
+-#define __NR_compat_syscalls		384
++#define __NR_compat_syscalls		385
+ #endif
+ 
+ #define __ARCH_WANT_SYS_CLONE
+diff --git a/arch/arm64/include/asm/unistd32.h b/arch/arm64/include/asm/unistd32.h
+index 76d09456..7ea77dae 100644
+--- a/arch/arm64/include/asm/unistd32.h
++++ b/arch/arm64/include/asm/unistd32.h
+@@ -789,3 +789,5 @@ __SYSCALL(381, sys_ni_syscall)
+ __SYSCALL(382, sys_ni_syscall)
+ #define __NR_seccomp 383
+ __SYSCALL(__NR_seccomp, sys_seccomp)
++#define __NR_getrandom 384
++__SYSCALL(__NR_getrandom, sys_getrandom)
+diff --git a/drivers/char/random.c b/drivers/char/random.c
+index b223267f..1742b245 100644
+--- a/drivers/char/random.c
++++ b/drivers/char/random.c
+@@ -255,6 +255,7 @@
+ #include <linux/fips.h>
+ #include <linux/ptrace.h>
+ #include <linux/kmemcheck.h>
++#include <linux/syscalls.h>
+ 
+ #ifdef CONFIG_GENERIC_HARDIRQS
+ # include <linux/irq.h>
+@@ -1155,7 +1156,7 @@ void rand_initialize_disk(struct gendisk *disk)
+ #endif
+ 
+ static ssize_t
+-random_read(struct file *file, char __user *buf, size_t nbytes, loff_t *ppos)
++_random_read(int nonblock, char __user *buf, size_t nbytes)
+ {
+ 	ssize_t n, retval = 0, count = 0;
+ 
+@@ -1180,7 +1181,7 @@ random_read(struct file *file, char __user *buf, size_t nbytes, loff_t *ppos)
+ 			  n*8, (nbytes-n)*8);
+ 
+ 		if (n == 0) {
+-			if (file->f_flags & O_NONBLOCK) {
++			if (nonblock) {
+ 				retval = -EAGAIN;
+ 				break;
+ 			}
+@@ -1211,12 +1212,33 @@ random_read(struct file *file, char __user *buf, size_t nbytes, loff_t *ppos)
+ 	return (count ? count : retval);
+ }
+ 
++static ssize_t
++random_read(struct file *file, char __user *buf, size_t nbytes, loff_t *ppos)
++{
++	return _random_read(file->f_flags & O_NONBLOCK, buf, nbytes);
++}
++
+ static ssize_t
+ urandom_read(struct file *file, char __user *buf, size_t nbytes, loff_t *ppos)
+ {
+ 	return extract_entropy_user(&nonblocking_pool, buf, nbytes);
+ }
+ 
++SYSCALL_DEFINE3(getrandom, char __user *, buf, size_t, count,
++		unsigned int, flags)
++{
++	if (flags & ~(GRND_NONBLOCK|GRND_RANDOM))
++		return -EINVAL;
++
++	if (count > INT_MAX)
++		count = INT_MAX;
++
++	if (flags & GRND_RANDOM)
++		return _random_read(flags & GRND_NONBLOCK, buf, count);
++
++	return urandom_read(NULL, buf, count, NULL);
++}
++
+ static unsigned int
+ random_poll(struct file *file, poll_table * wait)
+ {
+diff --git a/include/linux/syscalls.h b/include/linux/syscalls.h
+index 988ad055..1598a260 100644
+--- a/include/linux/syscalls.h
++++ b/include/linux/syscalls.h
+@@ -864,4 +864,6 @@ asmlinkage long sys_kcmp(pid_t pid1, pid_t pid2, int type,
+ asmlinkage long sys_finit_module(int fd, const char __user *uargs, int flags);
+ asmlinkage long sys_seccomp(unsigned int op, unsigned int flags,
+ 			    const char __user *uargs);
++asmlinkage long sys_getrandom(char __user *buf, size_t count,
++			      unsigned int flags);
+ #endif
+diff --git a/include/uapi/asm-generic/unistd.h b/include/uapi/asm-generic/unistd.h
+index b422ad5d..348d28ca 100644
+--- a/include/uapi/asm-generic/unistd.h
++++ b/include/uapi/asm-generic/unistd.h
+@@ -702,9 +702,11 @@ __SYSCALL(__NR_renameat2, sys_renameat2)
+  */
+ #define __NR_seccomp 277
+ __SYSCALL(__NR_seccomp, sys_seccomp)
++#define __NR_getrandom 278
++__SYSCALL(__NR_getrandom, sys_getrandom)
+ 
+ #undef __NR_syscalls
+-#define __NR_syscalls 278
++#define __NR_syscalls 279
+ 
+ /*
+  * All syscalls below here should go away really,
+diff --git a/include/uapi/linux/random.h b/include/uapi/linux/random.h
+index 7471b5b3..daad391f 100644
+--- a/include/uapi/linux/random.h
++++ b/include/uapi/linux/random.h
+@@ -47,4 +47,13 @@ struct rnd_state {
+ /* Exported functions */
+ 
+ 
++/*
++ * Flags for getrandom(2)
++ *
++ * GRND_NONBLOCK	Don't block and return EAGAIN instead
++ * GRND_RANDOM		Use the /dev/random pool instead of /dev/urandom
++ */
++#define GRND_NONBLOCK	0x0001
++#define GRND_RANDOM	0x0002
++
+ #endif /* _UAPI_LINUX_RANDOM_H */
+diff --git a/kernel/sys_ni.c b/kernel/sys_ni.c
+index 7e7fc0a0..1668c387 100644
+--- a/kernel/sys_ni.c
++++ b/kernel/sys_ni.c
+@@ -212,3 +212,4 @@ cond_syscall(sys_kcmp);
+ 
+ /* operate on Secure Computing state */
+ cond_syscall(sys_seccomp);
++cond_syscall(sys_getrandom);
