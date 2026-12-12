@@ -1259,10 +1259,18 @@ index 942f3dd0..82e489ef 100644
          android:splitTrack="false"
          />
 diff --git a/packages/SystemUI/res/layout/volume_dialog.xml b/packages/SystemUI/res/layout/volume_dialog.xml
-index e9d02f89..a8fe1037 100644
+index e9d02f89..7aacbaea 100644
 --- a/packages/SystemUI/res/layout/volume_dialog.xml
 +++ b/packages/SystemUI/res/layout/volume_dialog.xml
-@@ -46,7 +46,7 @@
+@@ -30,6 +30,7 @@
+         android:paddingBottom="@dimen/volume_dialog_panel_transparent_padding"
+         android:paddingLeft="@dimen/volume_dialog_panel_transparent_padding_horizontal"
+         android:orientation="vertical"
++        android:clipChildren="false"
+         android:clipToPadding="false" >
+ 
+         <FrameLayout
+@@ -46,7 +47,7 @@
                  android:background="@drawable/rounded_ripple"
                  android:layout_width="match_parent"
                  android:layout_height="match_parent"
@@ -1271,7 +1279,7 @@ index e9d02f89..a8fe1037 100644
                  android:layout_gravity="center"
                  android:soundEffectsEnabled="false" />
  
-@@ -83,16 +83,17 @@
+@@ -83,16 +84,17 @@
                  android:background="@drawable/rounded_bg_bottom_background">
                  <com.android.systemui.statusbar.phone.ExpandableIndicator
                      android:id="@+id/expandable_indicator"
@@ -2068,10 +2076,47 @@ index 6a387971..d159aa53 100644
  
      public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
 diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-index 675793bc..6eb62d31 100644
+index 675793bc..a827f83a 100644
 --- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-@@ -246,11 +246,10 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -59,6 +59,10 @@ import android.os.VibrationEffect;
+ import android.provider.Settings;
+ import android.provider.Settings.Global;
+ import android.text.InputFilter;
++import android.transition.ChangeBounds;
++import android.transition.Fade;
++import android.transition.TransitionManager;
++import android.transition.TransitionSet;
+ import android.util.Log;
+ import android.util.Slog;
+ import android.util.SparseBooleanArray;
+@@ -76,6 +80,7 @@ import android.view.accessibility.AccessibilityEvent;
+ import android.view.accessibility.AccessibilityManager.AccessibilityServicesStateChangeListener;
+ import android.view.accessibility.AccessibilityNodeInfo;
+ import android.view.animation.DecelerateInterpolator;
++import android.view.animation.OvershootInterpolator;
+ import android.widget.FrameLayout;
+ import android.widget.ImageButton;
+ import android.widget.LinearLayout;
+@@ -225,11 +230,15 @@ public class VolumeDialogImpl implements VolumeDialog {
+         mDialog.setOnShowListener(dialog -> {
+             if (!isLandscape()) mDialogView.setTranslationX(getAnimatorX());
+             mDialogView.setAlpha(0);
++            mDialogView.setScaleX(0.92f);
++            mDialogView.setScaleY(0.92f);
+             mDialogView.animate()
+                     .alpha(1)
+                     .translationX(0)
+-                    .setDuration(300)
+-                    .setInterpolator(new SystemUIInterpolators.LogDecelerateInterpolator())
++                    .scaleX(1f)
++                    .scaleY(1f)
++                    .setDuration(360)
++                    .setInterpolator(new OvershootInterpolator(1.05f))
+                     .withEndAction(() -> {
+                         if (!Prefs.getBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, false)) {
+                             mRingerIcon.postOnAnimationDelayed(mSinglePress, 1500);
+@@ -246,11 +255,10 @@ public class VolumeDialogImpl implements VolumeDialog {
              return true;
          });
  
@@ -2087,7 +2132,25 @@ index 675793bc..6eb62d31 100644
  
          mDialogRowsView = mDialog.findViewById(R.id.volume_dialog_rows);
          mRinger = mDialog.findViewById(R.id.ringer);
-@@ -519,10 +518,33 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -508,6 +516,17 @@ public class VolumeDialogImpl implements VolumeDialog {
+             return true;
+         });
+         mExpandRows.setOnClickListener(v -> {
++            TransitionSet transition = new TransitionSet()
++                    .setOrdering(TransitionSet.ORDERING_TOGETHER)
++                    .addTransition(new ChangeBounds()
++                            .setDuration(380)
++                            .setInterpolator(new OvershootInterpolator(0.95f)))
++                    .addTransition(new Fade(Fade.IN)
++                            .setDuration(220)
++                            .setStartDelay(70))
++                    .addTransition(new Fade(Fade.OUT)
++                            .setDuration(120));
++            TransitionManager.beginDelayedTransition(mDialogView, transition);
+             if (!mExpanded) {
+                 addRow(AudioManager.STREAM_RING, R.drawable.ic_volume_ringer,
+                         R.drawable.ic_volume_ringer_mute, true, false);
+@@ -519,10 +538,33 @@ public class VolumeDialogImpl implements VolumeDialog {
                  cleanExpandedRows();
                  mExpanded = false;
              }
@@ -2121,7 +2184,7 @@ index 675793bc..6eb62d31 100644
      public void initRingerH() {
          mRingerIcon.setOnClickListener(v -> {
              Prefs.putBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, true);
-@@ -679,6 +701,7 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -679,6 +721,7 @@ public class VolumeDialogImpl implements VolumeDialog {
                      mDialog.dismiss();
                      cleanExpandedRows();
                      mExpanded = false;
@@ -2129,7 +2192,7 @@ index 675793bc..6eb62d31 100644
                      mExpandRows.setExpanded(mExpanded);
                  }, 50));
          if (!isLandscape()) animator.translationX(getAnimatorX());
-@@ -1031,10 +1054,12 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -1031,10 +1074,12 @@ public class VolumeDialogImpl implements VolumeDialog {
          final int alpha = useActiveColoring ? mActiveAlpha : mInactiveAlpha;
          if (tint == row.cachedTint) return;
          row.slider.setProgressTintList(tint);
