@@ -1,3 +1,33 @@
+diff --git a/core/java/android/app/Notification.java b/core/java/android/app/Notification.java
+index cf491905..0142b6d0 100644
+--- a/core/java/android/app/Notification.java
++++ b/core/java/android/app/Notification.java
+@@ -3321,7 +3321,10 @@ public class Notification implements Parcelable
+             Resources res = mContext.getResources();
+             mTintActionButtons = res.getBoolean(R.bool.config_tintNotificationActionButtons);
+ 
+-            if (res.getBoolean(R.bool.config_enableNightMode)) {
++            int defaultBg = res.getColor(
++                    com.android.internal.R.color.notification_material_background_color, null);
++            mInNightMode = NotificationColorUtil.calculateLuminance(defaultBg) <= 0.5;
++            if (!mInNightMode && res.getBoolean(R.bool.config_enableNightMode)) {
+                 Configuration currentConfig = res.getConfiguration();
+                 mInNightMode = (currentConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                         == Configuration.UI_MODE_NIGHT_YES;
+diff --git a/core/java/com/android/internal/util/NotificationColorUtil.java b/core/java/com/android/internal/util/NotificationColorUtil.java
+index 318bccf6..690d882d 100644
+--- a/core/java/com/android/internal/util/NotificationColorUtil.java
++++ b/core/java/com/android/internal/util/NotificationColorUtil.java
+@@ -489,7 +489,8 @@ public class NotificationColorUtil {
+         final int resolvedColor = resolveColor(context, notificationColor);
+ 
+         int color = resolvedColor;
+-        color = NotificationColorUtil.ensureTextContrast(color, backgroundColor, isDark);
++        boolean isBgDarker = isDark || !shouldUseDark(backgroundColor);
++        color = NotificationColorUtil.ensureTextContrast(color, backgroundColor, isBgDarker);
+ 
+         if (color != resolvedColor) {
+             if (DEBUG){
 diff --git a/core/jni/android/graphics/Bitmap.cpp b/core/jni/android/graphics/Bitmap.cpp
 index 5a74a247..f6c7ac54 100755
 --- a/core/jni/android/graphics/Bitmap.cpp
