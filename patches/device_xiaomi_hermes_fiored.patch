@@ -212,7 +212,7 @@ index 25ced4f..5aa78a1 100644
      write /sys/devices/system/cpu/cpufreq/interactive/timer_slack 80000
  
 diff --git a/prebuilt/SpectrumSuper/init.spectrum.sh b/prebuilt/SpectrumSuper/init.spectrum.sh
-index 9634e3e..b0cf700 100644
+index 9634e3e..073c3cc 100644
 --- a/prebuilt/SpectrumSuper/init.spectrum.sh
 +++ b/prebuilt/SpectrumSuper/init.spectrum.sh
 @@ -11,3 +11,66 @@ else
@@ -242,14 +242,14 @@ index 9634e3e..b0cf700 100644
 +    echo "8192,12288,16384,20480,28672,36864" > /sys/module/lowmemorykiller/parameters/minfree 2>/dev/null
 +fi
 +
-+# Helio X10 full 1.95 GHz interactive governor & responsive HPS
-+echo 2 > /proc/hps/num_base_perf_serv 2>/dev/null
-+echo 65 > /proc/hps/up_threshold 2>/dev/null
-+echo 40 > /proc/hps/down_threshold 2>/dev/null
++# Helio X10 balanced 1.95 GHz interactive governor & idle-friendly HPS
++echo 1 > /proc/hps/num_base_perf_serv 2>/dev/null
++echo 85 > /proc/hps/up_threshold 2>/dev/null
++echo 60 > /proc/hps/down_threshold 2>/dev/null
 +echo 1 > /proc/hps/input_boost_enabled 2>/dev/null
-+echo 4 > /proc/hps/input_boost_cpu_num 2>/dev/null
++echo 2 > /proc/hps/input_boost_cpu_num 2>/dev/null
 +echo 1 > /proc/hps/rush_boost_enabled 2>/dev/null
-+echo 75 > /proc/hps/rush_boost_threshold 2>/dev/null
++echo 85 > /proc/hps/rush_boost_threshold 2>/dev/null
 +
 +for c in /sys/devices/system/cpu/cpu[0-9]*/cpufreq; do
 +    if [ -d "$c" ]; then
@@ -262,12 +262,12 @@ index 9634e3e..b0cf700 100644
 +
 +for gov in /sys/devices/system/cpu/cpufreq/interactive /sys/devices/system/cpu/cpu*/cpufreq/interactive; do
 +    if [ -d "$gov" ]; then
-+        echo 65 > "$gov/go_hispeed_load" 2>/dev/null
-+        echo 1469000 > "$gov/hispeed_freq" 2>/dev/null
-+        echo "70 1183000:75 1469000:80 1781000:85 1950000:90" > "$gov/target_loads" 2>/dev/null
++        echo 88 > "$gov/go_hispeed_load" 2>/dev/null
++        echo 1183000 > "$gov/hispeed_freq" 2>/dev/null
++        echo "85 1183000:88 1469000:90 1781000:93 1950000:95" > "$gov/target_loads" 2>/dev/null
 +        echo 20000 > "$gov/timer_rate" 2>/dev/null
 +        echo 40000 > "$gov/min_sample_time" 2>/dev/null
-+        echo "10000 1469000:20000" > "$gov/above_hispeed_delay" 2>/dev/null
++        echo "20000 1469000:30000" > "$gov/above_hispeed_delay" 2>/dev/null
 +    fi
 +done
 +
