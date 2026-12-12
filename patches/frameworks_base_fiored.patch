@@ -1613,10 +1613,10 @@ index 07f1ee08..170150a0 100644
 +    <color name="power_menu_fastboot_fg">#ff0a0a0a</color>
  </resources>
 diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
-index 6ff6e827..fa8ffd47 100644
+index 6ff6e827..195812d6 100644
 --- a/packages/SystemUI/res/values/config.xml
 +++ b/packages/SystemUI/res/values/config.xml
-@@ -108,17 +108,17 @@
+@@ -108,22 +108,22 @@
      <bool name="quick_settings_wide">false</bool>
  
      <!-- The number of columns in the QuickSettings -->
@@ -1633,10 +1633,16 @@ index 6ff6e827..fa8ffd47 100644
      <!-- The default tiles to display in QuickSettings -->
      <string name="quick_settings_tiles_default" translatable="false">
 -        wifi,bt,dnd,flashlight,rotation,battery,cell,airplane,cast
-+        wifi,cell,bt,flashlight,rotation,battery,location,airplane
++        wifi,cell,bt,perf,flashlight,rotation,battery,location,airplane
      </string>
  
      <!-- Tiles native to System UI. Order should match "quick_settings_tiles_default" -->
+     <string name="quick_settings_tiles_stock" translatable="false">
+-        wifi,cell,battery,dnd,flashlight,rotation,bt,airplane,nfc,location,hotspot,inversion,saver,work,cast,night,adb_network,ambient_display,caffeine,heads_up,livedisplay,reading_mode,sync,usb_tether,volume_panel,profiles
++        wifi,cell,perf,battery,dnd,flashlight,rotation,bt,airplane,nfc,location,hotspot,inversion,saver,work,cast,night,adb_network,ambient_display,caffeine,heads_up,livedisplay,reading_mode,sync,usb_tether,volume_panel,profiles
+     </string>
+ 
+     <!-- The tiles to display in QuickSettings -->
 @@ -406,7 +406,7 @@
      <bool name="config_showNotificationGear">true</bool>
  
@@ -1983,6 +1989,27 @@ index d5630acd..772df790 100644
          }
  
  
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
+index 88e839e4..85c137cd 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
+@@ -43,6 +43,7 @@ import com.android.systemui.qs.tiles.LiveDisplayTile;
+ import com.android.systemui.qs.tiles.LocationTile;
+ import com.android.systemui.qs.tiles.NfcTile;
+ import com.android.systemui.qs.tiles.NightDisplayTile;
++import com.android.systemui.qs.tiles.PerformanceTile;
+ import com.android.systemui.qs.tiles.ProfilesTile;
+ import com.android.systemui.qs.tiles.ReadingModeTile;
+ import com.android.systemui.qs.tiles.RotationLockTile;
+@@ -130,6 +131,8 @@ public class QSFactoryImpl implements QSFactory {
+                 return new UsbTetherTile(mHost);
+             case "volume_panel":
+                 return new VolumeTile(mHost);
++            case "perf":
++                return new PerformanceTile(mHost);
+         }
+ 
+         // Intent tiles.
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
 index e7e756f8..92e3f168 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
@@ -2452,3 +2479,74 @@ index 63bff111..c79be297 100644
      @Override
      public void checkPackageStartable(String packageName, int userId) {
          final int callingUid = Binder.getCallingUid();
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index ef8fb37a..4c14e62d 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -2511,6 +2511,57 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+                 });
+         mImmersiveModeConfirmation = new ImmersiveModeConfirmation(mContext);
+         mWindowManagerFuncs.registerPointerEventListener(mSystemGestures);
++        mWindowManagerFuncs.registerPointerEventListener(new PointerEventListener() {
++            private final float[] mStartY = new float[3];
++            private final int[] mPointerIds = new int[3];
++            private boolean mTracking = false;
++            private boolean mTriggered = false;
++            private long mStartTime = 0;
++
++            @Override
++            public void onPointerEvent(MotionEvent event) {
++                final int action = event.getActionMasked();
++                if (action == MotionEvent.ACTION_DOWN) {
++                    mTracking = false;
++                    mTriggered = false;
++                } else if (action == MotionEvent.ACTION_POINTER_DOWN) {
++                    if (event.getPointerCount() == 3 && !mTriggered) {
++                        for (int i = 0; i < 3; i++) {
++                            mPointerIds[i] = event.getPointerId(i);
++                            mStartY[i] = event.getY(i);
++                        }
++                        mTracking = true;
++                        mStartTime = event.getEventTime();
++                    } else if (event.getPointerCount() > 3) {
++                        mTracking = false;
++                    }
++                } else if (action == MotionEvent.ACTION_MOVE && mTracking && !mTriggered) {
++                    if (event.getPointerCount() == 3
++                            && (event.getEventTime() - mStartTime) <= 600) {
++                        float threshold = 110f * mContext.getResources().getDisplayMetrics().density;
++                        boolean allSwipedDown = true;
++                        for (int i = 0; i < 3; i++) {
++                            int idx = event.findPointerIndex(mPointerIds[i]);
++                            if (idx < 0 || (event.getY(idx) - mStartY[i]) < threshold) {
++                                allSwipedDown = false;
++                                break;
++                            }
++                        }
++                        if (allSwipedDown) {
++                            mTriggered = true;
++                            mTracking = false;
++                            mScreenshotRunnable.setScreenshotType(TAKE_SCREENSHOT_FULLSCREEN);
++                            mHandler.post(mScreenshotRunnable);
++                        }
++                    } else {
++                        mTracking = false;
++                    }
++                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
++                        || action == MotionEvent.ACTION_POINTER_UP) {
++                    mTracking = false;
++                }
++            }
++        });
+ 
+         mVibrator = (Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);
+         mLongPressVibePattern = getLongIntArray(mContext.getResources(),
+@@ -2838,7 +2889,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+             }
+ 
+             mTorchLongPressPowerEnabled = LineageSettings.System.getIntForUser(
+-                    resolver, LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, 0,
++                    resolver, LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, 1,
+                     UserHandle.USER_CURRENT) == 1;
+             mTorchTimeout = LineageSettings.System.getIntForUser(
+                     resolver, LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, 0,
