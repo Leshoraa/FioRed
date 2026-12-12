@@ -39,3 +39,16 @@ index 6059194..0df5e94 100644
  
  ####### JUST SOME ADD ON FROM OLD TREE ##############
  #######     CHECK THIS FOR ANY BUGS    ##############
+diff --git a/proprietary/vendor/etc/media_codecs_mediatek_video.xml b/proprietary/vendor/etc/media_codecs_mediatek_video.xml
+index f87b403..2aa6fe5 100644
+--- a/proprietary/vendor/etc/media_codecs_mediatek_video.xml
++++ b/proprietary/vendor/etc/media_codecs_mediatek_video.xml
+@@ -102,7 +102,7 @@
+     </Decoders>
+     <Encoders>
+         <MediaCodec name="OMX.MTK.VIDEO.ENCODER.MPEG4" type="video/mp4v-es" >
+-            <Limit name="size" min="176x144" max="176x144" />
++            <Limit name="size" min="176x144" max="1920x1080" />
+             <Limit name="alignment" value="16x16" />
+             <Limit name="block-size" value="16x16" />
+             <Quirk name="requires-allocate-on-input-ports" />
