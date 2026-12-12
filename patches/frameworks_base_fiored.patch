@@ -2076,7 +2076,7 @@ index 6a387971..d159aa53 100644
  
      public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
 diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-index 675793bc..a827f83a 100644
+index 675793bc..c3992c89 100644
 --- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 @@ -59,6 +59,10 @@ import android.os.VibrationEffect;
@@ -2102,17 +2102,16 @@ index 675793bc..a827f83a 100644
          mDialog.setOnShowListener(dialog -> {
              if (!isLandscape()) mDialogView.setTranslationX(getAnimatorX());
              mDialogView.setAlpha(0);
-+            mDialogView.setScaleX(0.92f);
-+            mDialogView.setScaleY(0.92f);
++            mDialogView.setScaleX(0.96f);
++            mDialogView.setScaleY(0.96f);
              mDialogView.animate()
                      .alpha(1)
                      .translationX(0)
--                    .setDuration(300)
--                    .setInterpolator(new SystemUIInterpolators.LogDecelerateInterpolator())
 +                    .scaleX(1f)
 +                    .scaleY(1f)
-+                    .setDuration(360)
-+                    .setInterpolator(new OvershootInterpolator(1.05f))
+                     .setDuration(300)
+-                    .setInterpolator(new SystemUIInterpolators.LogDecelerateInterpolator())
++                    .setInterpolator(new OvershootInterpolator(0.45f))
                      .withEndAction(() -> {
                          if (!Prefs.getBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, false)) {
                              mRingerIcon.postOnAnimationDelayed(mSinglePress, 1500);
@@ -2132,30 +2131,58 @@ index 675793bc..a827f83a 100644
  
          mDialogRowsView = mDialog.findViewById(R.id.volume_dialog_rows);
          mRinger = mDialog.findViewById(R.id.ringer);
-@@ -508,6 +516,17 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -508,21 +516,77 @@ public class VolumeDialogImpl implements VolumeDialog {
              return true;
          });
          mExpandRows.setOnClickListener(v -> {
-+            TransitionSet transition = new TransitionSet()
-+                    .setOrdering(TransitionSet.ORDERING_TOGETHER)
-+                    .addTransition(new ChangeBounds()
-+                            .setDuration(380)
-+                            .setInterpolator(new OvershootInterpolator(0.95f)))
-+                    .addTransition(new Fade(Fade.IN)
-+                            .setDuration(220)
-+                            .setStartDelay(70))
-+                    .addTransition(new Fade(Fade.OUT)
-+                            .setDuration(120));
-+            TransitionManager.beginDelayedTransition(mDialogView, transition);
++            final View mainPanel = mDialog.findViewById(R.id.main);
              if (!mExpanded) {
++                TransitionSet transition = new TransitionSet()
++                        .setOrdering(TransitionSet.ORDERING_TOGETHER)
++                        .addTransition(new ChangeBounds()
++                                .setDuration(280)
++                                .setInterpolator(new OvershootInterpolator(0.35f)))
++                        .addTransition(new Fade(Fade.IN)
++                                .setDuration(180)
++                                .setStartDelay(50));
++                TransitionManager.beginDelayedTransition(mDialogView, transition);
                  addRow(AudioManager.STREAM_RING, R.drawable.ic_volume_ringer,
                          R.drawable.ic_volume_ringer_mute, true, false);
-@@ -519,10 +538,33 @@ public class VolumeDialogImpl implements VolumeDialog {
-                 cleanExpandedRows();
+                 addRow(AudioManager.STREAM_ALARM, R.drawable.ic_volume_alarm,
+                         R.drawable.ic_volume_alarm_mute, true, false);
+                 updateAllActiveRows();
+                 mExpanded = true;
++                updateExpandedSpacingH();
++                mExpandRows.setExpanded(true);
+             } else {
+-                cleanExpandedRows();
                  mExpanded = false;
++                mExpandRows.setExpanded(false);
++                for (final VolumeRow row : mRows) {
++                    if (row.stream != mActiveStream && row.view.isShown()) {
++                        row.view.animate().alpha(0f).setDuration(100).start();
++                    }
++                }
++                mDialogView.postDelayed(() -> {
++                    for (final VolumeRow row : mRows) {
++                        row.view.setAlpha(1f);
++                    }
++                    cleanExpandedRows();
++                    updateExpandedSpacingH();
++                    if (mainPanel != null) {
++                        mainPanel.post(() -> {
++                            mainPanel.setPivotX(mVolumePanelOnLeft ? 0f : mainPanel.getWidth());
++                            mainPanel.setScaleX(1.08f);
++                            mainPanel.animate()
++                                    .scaleX(1f)
++                                    .setDuration(180)
++                                    .setInterpolator(new DecelerateInterpolator(2.0f))
++                                    .start();
++                        });
++                    }
++                }, 105);
              }
-+            updateExpandedSpacingH();
-             mExpandRows.setExpanded(mExpanded);
+-            mExpandRows.setExpanded(mExpanded);
          });
      }
  
@@ -2184,7 +2211,7 @@ index 675793bc..a827f83a 100644
      public void initRingerH() {
          mRingerIcon.setOnClickListener(v -> {
              Prefs.putBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, true);
-@@ -679,6 +721,7 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -679,6 +743,7 @@ public class VolumeDialogImpl implements VolumeDialog {
                      mDialog.dismiss();
                      cleanExpandedRows();
                      mExpanded = false;
@@ -2192,7 +2219,7 @@ index 675793bc..a827f83a 100644
                      mExpandRows.setExpanded(mExpanded);
                  }, 50));
          if (!isLandscape()) animator.translationX(getAnimatorX());
-@@ -1031,10 +1074,12 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -1031,10 +1096,12 @@ public class VolumeDialogImpl implements VolumeDialog {
          final int alpha = useActiveColoring ? mActiveAlpha : mInactiveAlpha;
          if (tint == row.cachedTint) return;
          row.slider.setProgressTintList(tint);
