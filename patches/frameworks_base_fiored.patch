@@ -656,6 +656,23 @@ index 51febc78..20abb5f3 100644
 -    android:textColor="?android:attr/colorAccent"
 +    android:textColor="@color/qs_tile_label_secondary_inactive"
      android:text="@string/drag_to_add_tiles" />
+diff --git a/packages/SystemUI/res/layout/qs_customize_panel_content.xml b/packages/SystemUI/res/layout/qs_customize_panel_content.xml
+index 9082f926..ff196e4f 100644
+--- a/packages/SystemUI/res/layout/qs_customize_panel_content.xml
++++ b/packages/SystemUI/res/layout/qs_customize_panel_content.xml
+@@ -44,10 +44,10 @@
+             android:layout_width="match_parent"
+             android:layout_height="0dp"
+             android:layout_weight="1"
+-            android:paddingTop="28dp"
++            android:paddingTop="@dimen/qs_customize_padding_vertical"
+             android:paddingLeft="@dimen/qs_tile_layout_margin_side"
+             android:paddingRight="@dimen/qs_tile_layout_margin_side"
+-            android:paddingBottom="28dp"
++            android:paddingBottom="@dimen/qs_customize_padding_vertical"
+             android:clipToPadding="false"
+             android:scrollIndicators="top"
+             android:scrollbars="vertical"
 diff --git a/packages/SystemUI/res/layout/qs_customize_tile_frame.xml b/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
 index a2250b19..e169347c 100644
 --- a/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
@@ -1094,6 +1111,46 @@ index 9310ecd5..92b71765 100644
      <string name="global_action_restart_download">Download</string>
      <string name="global_action_restart_progress">Memulai ulang\u2026</string>
      <string name="global_action_restart_recovery_progress">Memulai ulang ke mode recovery</string>
+diff --git a/packages/SystemUI/res/values-land/dimens.xml b/packages/SystemUI/res/values-land/dimens.xml
+index c59dbdc3..c6164f49 100644
+--- a/packages/SystemUI/res/values-land/dimens.xml
++++ b/packages/SystemUI/res/values-land/dimens.xml
+@@ -22,18 +22,20 @@
+     <dimen name="docked_divider_handle_width">2dp</dimen>
+     <dimen name="docked_divider_handle_height">16dp</dimen>
+ 
+-    <dimen name="brightness_mirror_height">40dp</dimen>
++    <dimen name="brightness_mirror_height">48dp</dimen>
+ 
+     <!-- Width for the spacer, used between QS tiles. -->
+     <dimen name="qs_quick_tile_space_width">38dp</dimen>
+-    <dimen name="qs_tile_margin_top">2dp</dimen>
++    <dimen name="qs_tile_height">60dp</dimen>
++    <dimen name="qs_tile_margin_top">8dp</dimen>
++    <dimen name="qs_customize_padding_vertical">8dp</dimen>
+     <dimen name="qs_header_tooltip_height">24dp</dimen>
+ 
+     <dimen name="battery_detail_graph_space_top">9dp</dimen>
+     <dimen name="battery_detail_graph_space_bottom">9dp</dimen>
+ 
+-    <integer name="quick_settings_num_columns">4</integer>
++    <integer name="quick_settings_num_columns">2</integer>
+     <bool name="quick_settings_wide">true</bool>
+     <dimen name="qs_detail_margin_top">0dp</dimen>
+-    <dimen name="qs_paged_tile_layout_padding_bottom">0dp</dimen>
++    <dimen name="qs_paged_tile_layout_padding_bottom">4dp</dimen>
+ </resources>
+diff --git a/packages/SystemUI/res/values-w550dp-land/config.xml b/packages/SystemUI/res/values-w550dp-land/config.xml
+index 16d53176..d18ccc33 100644
+--- a/packages/SystemUI/res/values-w550dp-land/config.xml
++++ b/packages/SystemUI/res/values-w550dp-land/config.xml
+@@ -24,5 +24,5 @@
+     <!-- Whether QuickSettings is in a phone landscape -->
+     <bool name="quick_settings_wide">true</bool>
+ 
+-    <integer name="quick_settings_num_columns">4</integer>
++    <integer name="quick_settings_num_columns">2</integer>
+ </resources>
 diff --git a/packages/SystemUI/res/values/cm_strings.xml b/packages/SystemUI/res/values/cm_strings.xml
 index ec1739d0..c5878f5d 100644
 --- a/packages/SystemUI/res/values/cm_strings.xml
@@ -1211,7 +1268,7 @@ index 6ff6e827..fa8ffd47 100644
      <!-- Whether or the notifications can be shown and dismissed with a drag. -->
      <bool name="config_enableNotificationShadeDrag">true</bool>
 diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
-index a5093520..8badcb37 100644
+index a5093520..14652bcf 100644
 --- a/packages/SystemUI/res/values/dimens.xml
 +++ b/packages/SystemUI/res/values/dimens.xml
 @@ -108,7 +108,7 @@
@@ -1223,7 +1280,7 @@ index a5093520..8badcb37 100644
  
      <!-- padding between the heads up and the statusbar -->
      <dimen name="heads_up_status_bar_padding">8dp</dimen>
-@@ -345,13 +345,13 @@
+@@ -345,13 +345,14 @@
      <!-- The size of the gesture span needed to activate the "pull" notification expansion -->
      <dimen name="pull_span_min">25dp</dimen>
  
@@ -1235,6 +1292,7 @@ index a5093520..8badcb37 100644
 -    <dimen name="qs_tile_margin_top">18dp</dimen>
 -    <dimen name="qs_quick_tile_size">48dp</dimen>
 +    <dimen name="qs_tile_height">72dp</dimen>
++    <dimen name="qs_customize_padding_vertical">20dp</dimen>
 +    <dimen name="qs_tile_layout_margin_side">10dp</dimen>
 +    <dimen name="qs_tile_margin_horizontal">12dp</dimen>
 +    <dimen name="qs_tile_margin_vertical">12dp</dimen>
@@ -1244,7 +1302,7 @@ index a5093520..8badcb37 100644
      <!-- Width for the spacer, used between QS tiles. -->
      <dimen name="qs_quick_tile_space_width">0dp</dimen>
      <dimen name="qs_quick_tile_padding">12dp</dimen>
-@@ -359,8 +359,8 @@
+@@ -359,8 +360,8 @@
      <dimen name="qs_header_tile_margin_horizontal">0dp</dimen>
      <dimen name="qs_page_indicator_width">16dp</dimen>
      <dimen name="qs_page_indicator_height">8dp</dimen>
@@ -1255,7 +1313,7 @@ index a5093520..8badcb37 100644
      <dimen name="qs_tile_divider_height">1dp</dimen>
      <dimen name="qs_panel_padding">16dp</dimen>
      <dimen name="qs_dual_tile_height">112dp</dimen>
-@@ -424,8 +424,10 @@
+@@ -424,8 +425,10 @@
      <!-- Padding between subtitles and the following text in the QSFooter dialog -->
      <dimen name="qs_footer_dialog_subtitle_padding">20dp</dimen>
  
@@ -1268,7 +1326,7 @@ index a5093520..8badcb37 100644
  
      <!-- Zen mode panel: condition item button padding -->
      <dimen name="zen_mode_condition_detail_button_padding">8dp</dimen>
-@@ -452,7 +454,7 @@
+@@ -452,7 +455,7 @@
      <dimen name="z_distance_between_notifications">0.5dp</dimen>
  
      <!-- The height of the divider between the individual notifications. -->
@@ -1437,6 +1495,24 @@ index 9feb0fc3..3cbd7d16 100644
      }
  
      void setDisabledByPolicy(boolean disabled) {
+diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java b/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
+index 6e22e2ea..73573694 100644
+--- a/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
++++ b/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
+@@ -261,11 +261,8 @@ public class QuickStatusBarHeader extends RelativeLayout implements
+         super.onConfigurationChanged(newConfig);
+         updateResources();
+ 
+-        // Update color schemes in landscape to use wallpaperTextColor
+-        boolean shouldUseWallpaperTextColor =
+-                newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE;
+-        mBatteryMeterView.useWallpaperTextColor(shouldUseWallpaperTextColor);
+-        mClockView.useWallpaperTextColor(shouldUseWallpaperTextColor);
++        mBatteryMeterView.useWallpaperTextColor(false);
++        mClockView.useWallpaperTextColor(false);
+     }
+ 
+     @Override
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
 index bfa54820..bccde516 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
