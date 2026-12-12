@@ -1,0 +1,38 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 3ae5859..8587bda 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -3397,5 +3397,11 @@
+                  android:permission="android.permission.BIND_JOB_SERVICE" />
+ 
+         <!-- This is the longest AndroidManifest.xml ever. -->
++        <activity
++            android:name=".deviceinfo.aboutphone.FioRedEasterEggActivity"
++            android:exported="true"
++            android:label="FioRed OS"
++            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
++
+     </application>
+ </manifest>
+diff --git a/res/xml/my_device_info.xml b/res/xml/my_device_info.xml
+index d0efac2..60edca1 100644
+--- a/res/xml/my_device_info.xml
++++ b/res/xml/my_device_info.xml
+@@ -27,6 +27,17 @@
+         android:layout="@layout/settings_entity_header"
+         android:selectable="false"/>
+ 
++    <!-- FioRed OS identity & Easter Egg (Fioren / Leshoraa) -->
++    <Preference
++        android:key="fiored_os_version"
++        android:order="0"
++        android:title="FioRed OS"
++        android:summary="v1.0 Obsidian • Fioren (Leshoraa) • Based on LineageOS 16.0">
++        <intent
++            android:targetPackage="com.android.settings"
++            android:targetClass="com.android.settings.deviceinfo.aboutphone.FioRedEasterEggActivity"/>
++    </Preference>
++
+     <!-- Device name -->
+     <com.android.settings.widget.ValidatedEditTextPreference
+         android:key="device_name"

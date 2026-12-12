@@ -1549,6 +1549,25 @@ index 680112c7..8b2aa3fa 100644
          android:gravity="center_vertical|end" />
 -</LinearLayout>
 +</FrameLayout>
+diff --git a/packages/SystemUI/res/layout/status_bar.xml b/packages/SystemUI/res/layout/status_bar.xml
+index 11499e10..95289443 100644
+--- a/packages/SystemUI/res/layout/status_bar.xml
++++ b/packages/SystemUI/res/layout/status_bar.xml
+@@ -126,6 +126,14 @@
+             >
+ 
+             <include layout="@layout/system_icons" />
++
++            <com.android.systemui.statusbar.policy.PrivacyDotView
++                android:id="@+id/privacy_dot"
++                android:layout_width="7dp"
++                android:layout_height="7dp"
++                android:layout_marginStart="5dp"
++                android:layout_gravity="center_vertical"
++                android:visibility="gone" />
+         </com.android.keyguard.AlphaOptimizedLinearLayout>
+     </LinearLayout>
+ 
 diff --git a/packages/SystemUI/res/layout/status_bar_notification_footer.xml b/packages/SystemUI/res/layout/status_bar_notification_footer.xml
 index 856d76f5..11ecc874 100644
 --- a/packages/SystemUI/res/layout/status_bar_notification_footer.xml
@@ -1961,7 +1980,7 @@ index 07f1ee08..0851e3f8 100644
 +    <color name="power_menu_fastboot_fg">#ff0a0a0a</color>
  </resources>
 diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
-index 6ff6e827..480510d9 100644
+index 6ff6e827..a62cb2dd 100644
 --- a/packages/SystemUI/res/values/config.xml
 +++ b/packages/SystemUI/res/values/config.xml
 @@ -1,4 +1,5 @@
@@ -1987,13 +2006,13 @@ index 6ff6e827..480510d9 100644
      <!-- The default tiles to display in QuickSettings -->
      <string name="quick_settings_tiles_default" translatable="false">
 -        wifi,bt,dnd,flashlight,rotation,battery,cell,airplane,cast
-+        wifi,cell,bt,perf,flashlight,rotation,battery,location,airplane
++        wifi,cell,bt,perf,ramboost,grayscale,flashlight,rotation,battery,location,airplane
      </string>
  
      <!-- Tiles native to System UI. Order should match "quick_settings_tiles_default" -->
      <string name="quick_settings_tiles_stock" translatable="false">
 -        wifi,cell,battery,dnd,flashlight,rotation,bt,airplane,nfc,location,hotspot,inversion,saver,work,cast,night,adb_network,ambient_display,caffeine,heads_up,livedisplay,reading_mode,sync,usb_tether,volume_panel,profiles
-+        wifi,cell,perf,battery,dnd,flashlight,rotation,bt,airplane,nfc,location,hotspot,inversion,saver,work,cast,night,adb_network,ambient_display,caffeine,heads_up,livedisplay,reading_mode,sync,usb_tether,volume_panel,profiles
++        wifi,cell,perf,ramboost,grayscale,battery,dnd,flashlight,rotation,bt,airplane,nfc,location,hotspot,inversion,saver,work,cast,night,adb_network,ambient_display,caffeine,heads_up,livedisplay,reading_mode,sync,usb_tether,volume_panel,profiles
      </string>
  
      <!-- The tiles to display in QuickSettings -->
@@ -2413,7 +2432,7 @@ index d5630acd..e19cfc6e 100644
  
  
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
-index 88e839e4..4c49d01c 100644
+index 88e839e4..3eee0968 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
 @@ -1,6 +1,7 @@
@@ -2424,20 +2443,28 @@ index 88e839e4..4c49d01c 100644
   *
   * Licensed under the Apache License, Version 2.0 (the "License"); you may not use mHost file
   * except in compliance with the License. You may obtain a copy of the License at
-@@ -43,6 +44,7 @@ import com.android.systemui.qs.tiles.LiveDisplayTile;
+@@ -41,8 +42,11 @@ import com.android.systemui.qs.tiles.HotspotTile;
+ import com.android.systemui.qs.tiles.IntentTile;
+ import com.android.systemui.qs.tiles.LiveDisplayTile;
  import com.android.systemui.qs.tiles.LocationTile;
++import com.android.systemui.qs.tiles.GrayscaleTile;
  import com.android.systemui.qs.tiles.NfcTile;
  import com.android.systemui.qs.tiles.NightDisplayTile;
 +import com.android.systemui.qs.tiles.PerformanceTile;
++import com.android.systemui.qs.tiles.RamBoostTile;
  import com.android.systemui.qs.tiles.ProfilesTile;
  import com.android.systemui.qs.tiles.ReadingModeTile;
  import com.android.systemui.qs.tiles.RotationLockTile;
-@@ -130,6 +132,8 @@ public class QSFactoryImpl implements QSFactory {
+@@ -130,6 +134,12 @@ public class QSFactoryImpl implements QSFactory {
                  return new UsbTetherTile(mHost);
              case "volume_panel":
                  return new VolumeTile(mHost);
 +            case "perf":
 +                return new PerformanceTile(mHost);
++            case "grayscale":
++                return new GrayscaleTile(mHost);
++            case "ramboost":
++                return new RamBoostTile(mHost);
          }
  
          // Intent tiles.
@@ -2960,7 +2987,7 @@ index 63bff111..8de6db9c 100644
      public void checkPackageStartable(String packageName, int userId) {
          final int callingUid = Binder.getCallingUid();
 diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-index ef8fb37a..c9ad0986 100644
+index ef8fb37a..a4ff5003 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
 @@ -1,5 +1,6 @@
@@ -2970,65 +2997,132 @@ index ef8fb37a..c9ad0986 100644
   *
   * Licensed under the Apache License, Version 2.0 (the "License");
   * you may not use this file except in compliance with the License.
-@@ -2511,6 +2512,57 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -2511,6 +2512,124 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  });
          mImmersiveModeConfirmation = new ImmersiveModeConfirmation(mContext);
          mWindowManagerFuncs.registerPointerEventListener(mSystemGestures);
 +        mWindowManagerFuncs.registerPointerEventListener(new PointerEventListener() {
++            // FioRed OS (Fioren / Leshoraa): 3-Finger Swipe-Down Screenshot + Edge Back Gesture
 +            private final float[] mStartY = new float[3];
 +            private final int[] mPointerIds = new int[3];
-+            private boolean mTracking = false;
-+            private boolean mTriggered = false;
-+            private long mStartTime = 0;
++            private boolean mTracking3F = false;
++            private boolean mTriggered3F = false;
++            private long mStartTime3F = 0;
++
++            private float mEdgeStartX = 0f;
++            private float mEdgeStartY = 0f;
++            private int mEdgeSide = 0; // -1 = left, 1 = right, 0 = none
++            private boolean mEdgeTriggered = false;
++            private long mEdgeStartTime = 0;
++
++            private void triggerBackKey() {
++                long now = SystemClock.uptimeMillis();
++                KeyEvent down = new KeyEvent(now, now, KeyEvent.ACTION_DOWN,
++                        KeyEvent.KEYCODE_BACK, 0, 0,
++                        KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
++                        KeyEvent.FLAG_FROM_SYSTEM | KeyEvent.FLAG_VIRTUAL_HARD_KEY,
++                        InputDevice.SOURCE_KEYBOARD);
++                KeyEvent up = new KeyEvent(now, now, KeyEvent.ACTION_UP,
++                        KeyEvent.KEYCODE_BACK, 0, 0,
++                        KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
++                        KeyEvent.FLAG_FROM_SYSTEM | KeyEvent.FLAG_VIRTUAL_HARD_KEY,
++                        InputDevice.SOURCE_KEYBOARD);
++                InputManager.getInstance().injectInputEvent(
++                        down, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
++                InputManager.getInstance().injectInputEvent(
++                        up, InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
++            }
 +
 +            @Override
 +            public void onPointerEvent(MotionEvent event) {
 +                final int action = event.getActionMasked();
++                final float density = mContext.getResources().getDisplayMetrics().density;
++                final int screenW = mContext.getResources().getDisplayMetrics().widthPixels;
++
 +                if (action == MotionEvent.ACTION_DOWN) {
-+                    mTracking = false;
-+                    mTriggered = false;
++                    mTracking3F = false;
++                    mTriggered3F = false;
++                    mEdgeTriggered = false;
++                    mEdgeSide = 0;
++
++                    float x = event.getX();
++                    float y = event.getY();
++                    float edgeZone = 22f * density;
++                    if (y >= 48f * density) {
++                        if (x <= edgeZone) {
++                            mEdgeSide = -1;
++                        } else if (x >= screenW - edgeZone) {
++                            mEdgeSide = 1;
++                        }
++                        if (mEdgeSide != 0) {
++                            mEdgeStartX = x;
++                            mEdgeStartY = y;
++                            mEdgeStartTime = event.getEventTime();
++                        }
++                    }
 +                } else if (action == MotionEvent.ACTION_POINTER_DOWN) {
-+                    if (event.getPointerCount() == 3 && !mTriggered) {
++                    mEdgeSide = 0;
++                    if (event.getPointerCount() == 3 && !mTriggered3F) {
 +                        for (int i = 0; i < 3; i++) {
 +                            mPointerIds[i] = event.getPointerId(i);
 +                            mStartY[i] = event.getY(i);
 +                        }
-+                        mTracking = true;
-+                        mStartTime = event.getEventTime();
++                        mTracking3F = true;
++                        mStartTime3F = event.getEventTime();
 +                    } else if (event.getPointerCount() > 3) {
-+                        mTracking = false;
++                        mTracking3F = false;
 +                    }
-+                } else if (action == MotionEvent.ACTION_MOVE && mTracking && !mTriggered) {
-+                    if (event.getPointerCount() == 3
-+                            && (event.getEventTime() - mStartTime) <= 600) {
-+                        float threshold = 110f * mContext.getResources().getDisplayMetrics().density;
-+                        boolean allSwipedDown = true;
-+                        for (int i = 0; i < 3; i++) {
-+                            int idx = event.findPointerIndex(mPointerIds[i]);
-+                            if (idx < 0 || (event.getY(idx) - mStartY[i]) < threshold) {
-+                                allSwipedDown = false;
-+                                break;
++                } else if (action == MotionEvent.ACTION_MOVE) {
++                    if (mEdgeSide != 0 && !mEdgeTriggered && event.getPointerCount() == 1) {
++                        if ((event.getEventTime() - mEdgeStartTime) <= 450) {
++                            float dx = event.getX() - mEdgeStartX;
++                            float dy = event.getY() - mEdgeStartY;
++                            float swipeDist = 52f * density;
++                            boolean hit = (mEdgeSide == -1 && dx >= swipeDist)
++                                    || (mEdgeSide == 1 && dx <= -swipeDist);
++                            if (hit && Math.abs(dx) > Math.abs(dy) * 1.4f) {
++                                mEdgeTriggered = true;
++                                mEdgeSide = 0;
++                                performHapticFeedbackLw(null,
++                                        HapticFeedbackConstants.VIRTUAL_KEY, false);
++                                mHandler.post(this::triggerBackKey);
 +                            }
++                        } else {
++                            mEdgeSide = 0;
 +                        }
-+                        if (allSwipedDown) {
-+                            mTriggered = true;
-+                            mTracking = false;
-+                            mScreenshotRunnable.setScreenshotType(TAKE_SCREENSHOT_FULLSCREEN);
-+                            mHandler.post(mScreenshotRunnable);
++                    } else if (mTracking3F && !mTriggered3F) {
++                        if (event.getPointerCount() == 3
++                                && (event.getEventTime() - mStartTime3F) <= 600) {
++                            float threshold = 110f * density;
++                            boolean allSwipedDown = true;
++                            for (int i = 0; i < 3; i++) {
++                                int idx = event.findPointerIndex(mPointerIds[i]);
++                                if (idx < 0 || (event.getY(idx) - mStartY[i]) < threshold) {
++                                    allSwipedDown = false;
++                                    break;
++                                }
++                            }
++                            if (allSwipedDown) {
++                                mTriggered3F = true;
++                                mTracking3F = false;
++                                mScreenshotRunnable.setScreenshotType(TAKE_SCREENSHOT_FULLSCREEN);
++                                mHandler.post(mScreenshotRunnable);
++                            }
++                        } else {
++                            mTracking3F = false;
 +                        }
-+                    } else {
-+                        mTracking = false;
 +                    }
 +                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL
 +                        || action == MotionEvent.ACTION_POINTER_UP) {
-+                    mTracking = false;
++                    mTracking3F = false;
++                    mEdgeSide = 0;
 +                }
 +            }
 +        });
  
          mVibrator = (Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);
          mLongPressVibePattern = getLongIntArray(mContext.getResources(),
-@@ -2838,7 +2890,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -2838,7 +2957,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
              }
  
              mTorchLongPressPowerEnabled = LineageSettings.System.getIntForUser(
@@ -3037,3 +3131,21 @@ index ef8fb37a..c9ad0986 100644
                      UserHandle.USER_CURRENT) == 1;
              mTorchTimeout = LineageSettings.System.getIntForUser(
                      resolver, LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, 0,
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index e5458292..99790291 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -970,10 +970,9 @@ public final class PowerManagerService extends SystemService
+                 com.android.internal.R.fraction.config_maximumScreenDimRatio, 1, 1);
+         mSupportsDoubleTapWakeConfig = resources.getBoolean(
+                 com.android.internal.R.bool.config_supportDoubleTapWake);
+-        mProximityWakeSupported = resources.getBoolean(
+-                org.lineageos.platform.internal.R.bool.config_proximityCheckOnWake);
+-        mProximityWakeEnabledByDefaultConfig = resources.getBoolean(
+-                org.lineageos.platform.internal.R.bool.config_proximityCheckOnWakeEnabledByDefault);
++        // FioRed OS (Fioren / Leshoraa): enable native hardware proximity Pocket Mode by default
++        mProximityWakeSupported = true;
++        mProximityWakeEnabledByDefaultConfig = true;
+         mProximityTimeOut = resources.getInteger(
+                 org.lineageos.platform.internal.R.integer.config_proximityCheckTimeout);
+         if (mProximityWakeSupported) {
