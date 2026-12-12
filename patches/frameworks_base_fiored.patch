@@ -551,6 +551,59 @@ index 557cae15..71bdd641 100644
 +            android:topRightRadius="32dp" />
      </shape>
  </inset>
+diff --git a/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml b/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml
+index 622226f2..c7bdc9e4 100644
+--- a/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml
++++ b/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+-    <solid android:color="?android:attr/panelColorBackground" />
++    <solid android:color="@color/qs_tile_bg_inactive" />
+     <corners
+         android:bottomLeftRadius="@dimen/corner_size"
+         android:topLeftRadius="0dp"
+diff --git a/packages/SystemUI/res/drawable/rounded_bg_full.xml b/packages/SystemUI/res/drawable/rounded_bg_full.xml
+index 03f18bb5..c8829ef7 100644
+--- a/packages/SystemUI/res/drawable/rounded_bg_full.xml
++++ b/packages/SystemUI/res/drawable/rounded_bg_full.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+        android:shape="rectangle">
+-    <solid android:color="?android:attr/colorBackgroundFloating" />
++    <solid android:color="@color/power_menu_bg" />
+     <corners
+         android:bottomLeftRadius="@dimen/corner_size"
+         android:topLeftRadius="@dimen/corner_size"
+diff --git a/packages/SystemUI/res/drawable/rounded_ripple.xml b/packages/SystemUI/res/drawable/rounded_ripple.xml
+index d9ed8233..7e56fed2 100644
+--- a/packages/SystemUI/res/drawable/rounded_ripple.xml
++++ b/packages/SystemUI/res/drawable/rounded_ripple.xml
+@@ -14,17 +14,17 @@
+      limitations under the License.
+ -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+-        android:color="?android:attr/colorControlHighlight">
++        android:color="#33FFFFFF">
+     <item android:id="@android:id/mask">
+         <shape xmlns:android="http://schemas.android.com/apk/res/android">
+             <solid android:color="#FFFFFFFF"/>
+-            <corners android:radius="8dp"/>
++            <corners android:radius="@dimen/corner_size"/>
+         </shape>
+     </item>
+     <item android:id="@android:id/background">
+         <shape android:shape="rectangle">
+-            <solid android:color="?android:attr/colorBackgroundFloating"/>
+-            <corners android:radius="8dp"/>
++            <solid android:color="@color/power_menu_bg"/>
++            <corners android:radius="@dimen/corner_size"/>
+         </shape>
+     </item>
+ </ripple>
+\ No newline at end of file
 diff --git a/packages/SystemUI/res/layout/global_actions_item.xml b/packages/SystemUI/res/layout/global_actions_item.xml
 index 66a4b737..42bd225f 100644
 --- a/packages/SystemUI/res/layout/global_actions_item.xml
@@ -1099,6 +1152,49 @@ index 942f3dd0..82e489ef 100644
          android:progressDrawable="@drawable/brightness_progress_drawable"
          android:splitTrack="false"
          />
+diff --git a/packages/SystemUI/res/layout/volume_dialog.xml b/packages/SystemUI/res/layout/volume_dialog.xml
+index e9d02f89..474995ca 100644
+--- a/packages/SystemUI/res/layout/volume_dialog.xml
++++ b/packages/SystemUI/res/layout/volume_dialog.xml
+@@ -46,7 +46,7 @@
+                 android:background="@drawable/rounded_ripple"
+                 android:layout_width="match_parent"
+                 android:layout_height="match_parent"
+-                android:tint="@color/accent_tint_color_selector"
++                android:tint="@color/qs_tile_label_inactive"
+                 android:layout_gravity="center"
+                 android:soundEffectsEnabled="false" />
+ 
+@@ -93,6 +93,7 @@
+                     android:background="?android:attr/selectableItemBackgroundBorderless"
+                     android:contentDescription="@string/accessibility_quick_settings_expand"
+                     android:padding="14dp"
++                    android:tint="@color/qs_tile_label_inactive"
+                     android:rotation="90" />
+             </FrameLayout>
+         </LinearLayout>
+diff --git a/packages/SystemUI/res/layout/volume_dialog_row.xml b/packages/SystemUI/res/layout/volume_dialog_row.xml
+index 6128da86..aba6a363 100644
+--- a/packages/SystemUI/res/layout/volume_dialog_row.xml
++++ b/packages/SystemUI/res/layout/volume_dialog_row.xml
+@@ -36,7 +36,7 @@
+             android:maxLength="10"
+             android:maxLines="1"
+             android:visibility="gone"
+-            android:textColor="?android:attr/colorControlNormal"
++            android:textColor="@color/qs_tile_label_secondary_inactive"
+             android:textAppearance="@style/TextAppearance.Volume.Header" />
+         <FrameLayout
+             android:id="@+id/volume_row_slider_frame"
+@@ -62,7 +62,7 @@
+             android:layout_height="@dimen/volume_dialog_tap_target_size"
+             android:background="@drawable/ripple_drawable_20dp"
+             android:layout_marginBottom="@dimen/volume_dialog_row_margin_bottom"
+-            android:tint="@color/accent_tint_color_selector"
++            android:tint="@color/qs_tile_label_inactive"
+             android:soundEffectsEnabled="false" />
+     </LinearLayout>
+ 
 diff --git a/packages/SystemUI/res/values-in/cm_strings.xml b/packages/SystemUI/res/values-in/cm_strings.xml
 index 9310ecd5..92b71765 100644
 --- a/packages/SystemUI/res/values-in/cm_strings.xml
@@ -1794,6 +1890,35 @@ index 6a387971..d159aa53 100644
      }
  
      public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
+diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
+index 675793bc..7eef6073 100644
+--- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
+@@ -246,11 +246,10 @@ public class VolumeDialogImpl implements VolumeDialog {
+             return true;
+         });
+ 
+-        mActiveTint = ColorStateList.valueOf(Utils.getColorAccent(mContext));
+-        mActiveAlpha = Color.alpha(mActiveTint.getDefaultColor());
+-        mInactiveTint = ColorStateList.valueOf(
+-                Utils.getColorAttr(mContext, android.R.attr.colorForeground));
+-        mInactiveAlpha = getAlphaAttr(android.R.attr.secondaryContentAlpha);
++        mActiveTint = ColorStateList.valueOf(mContext.getColor(R.color.qs_brightness_fill));
++        mActiveAlpha = 255;
++        mInactiveTint = ColorStateList.valueOf(mContext.getColor(R.color.qs_brightness_track_bg));
++        mInactiveAlpha = 255;
+ 
+         mDialogRowsView = mDialog.findViewById(R.id.volume_dialog_rows);
+         mRinger = mDialog.findViewById(R.id.ringer);
+@@ -1032,7 +1031,7 @@ public class VolumeDialogImpl implements VolumeDialog {
+         if (tint == row.cachedTint) return;
+         row.slider.setProgressTintList(tint);
+         row.slider.setThumbTintList(tint);
+-        row.slider.setProgressBackgroundTintList(tint);
++        row.slider.setProgressBackgroundTintList(mInactiveTint);
+         row.slider.setAlpha(((float) alpha) / 255);
+         row.icon.setImageTintList(tint);
+         row.icon.setImageAlpha(alpha);
 diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
 index 63bff111..c79be297 100644
 --- a/services/core/java/com/android/server/pm/PackageManagerService.java
