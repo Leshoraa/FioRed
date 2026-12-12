@@ -1259,7 +1259,7 @@ index 942f3dd0..82e489ef 100644
          android:splitTrack="false"
          />
 diff --git a/packages/SystemUI/res/layout/volume_dialog.xml b/packages/SystemUI/res/layout/volume_dialog.xml
-index e9d02f89..ecf5b6bf 100644
+index e9d02f89..a8fe1037 100644
 --- a/packages/SystemUI/res/layout/volume_dialog.xml
 +++ b/packages/SystemUI/res/layout/volume_dialog.xml
 @@ -46,7 +46,7 @@
@@ -1271,9 +1271,12 @@ index e9d02f89..ecf5b6bf 100644
                  android:layout_gravity="center"
                  android:soundEffectsEnabled="false" />
  
-@@ -85,14 +85,15 @@
+@@ -83,16 +83,17 @@
+                 android:background="@drawable/rounded_bg_bottom_background">
+                 <com.android.systemui.statusbar.phone.ExpandableIndicator
                      android:id="@+id/expandable_indicator"
-                     android:layout_width="48dp"
+-                    android:layout_width="48dp"
++                    android:layout_width="@dimen/volume_dialog_panel_width"
                      android:layout_height="48dp"
 +                    android:layout_gravity="center_horizontal"
 +                    android:layout_marginBottom="4dp"
@@ -1284,7 +1287,8 @@ index e9d02f89..ecf5b6bf 100644
 -                    android:layout_marginLeft="8dp"
                      android:background="?android:attr/selectableItemBackgroundBorderless"
                      android:contentDescription="@string/accessibility_quick_settings_expand"
-                     android:padding="14dp"
+-                    android:padding="14dp"
++                    android:padding="17dp"
 +                    android:tint="@color/qs_tile_label_inactive"
                      android:rotation="90" />
              </FrameLayout>
@@ -2064,7 +2068,7 @@ index 6a387971..d159aa53 100644
  
      public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
 diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-index 675793bc..81d1d978 100644
+index 675793bc..6eb62d31 100644
 --- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 @@ -246,11 +246,10 @@ public class VolumeDialogImpl implements VolumeDialog {
@@ -2083,7 +2087,49 @@ index 675793bc..81d1d978 100644
  
          mDialogRowsView = mDialog.findViewById(R.id.volume_dialog_rows);
          mRinger = mDialog.findViewById(R.id.ringer);
-@@ -1031,10 +1030,12 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -519,10 +518,33 @@ public class VolumeDialogImpl implements VolumeDialog {
+                 cleanExpandedRows();
+                 mExpanded = false;
+             }
++            updateExpandedSpacingH();
+             mExpandRows.setExpanded(mExpanded);
+         });
+     }
+ 
++    private void updateExpandedSpacingH() {
++        final float density = mContext.getResources().getDisplayMetrics().density;
++        final int outerPad = mExpanded ? Math.round(10 * density) : 0;
++        final int rowMargin = mExpanded ? Math.round(6 * density) : 0;
++        mDialogRowsView.setPadding(outerPad, mDialogRowsView.getPaddingTop(),
++                outerPad, mDialogRowsView.getPaddingBottom());
++        for (final VolumeRow row : mRows) {
++            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.view.getLayoutParams();
++            if (lp != null) {
++                lp.leftMargin = rowMargin;
++                lp.rightMargin = rowMargin;
++                row.view.setLayoutParams(lp);
++            }
++        }
++        FrameLayout.LayoutParams expandLp = (FrameLayout.LayoutParams) mExpandRows.getLayoutParams();
++        if (expandLp != null) {
++            expandLp.leftMargin = mVolumePanelOnLeft ? (outerPad + rowMargin) : 0;
++            expandLp.rightMargin = !mVolumePanelOnLeft ? (outerPad + rowMargin) : 0;
++            mExpandRows.setLayoutParams(expandLp);
++        }
++    }
++
+     public void initRingerH() {
+         mRingerIcon.setOnClickListener(v -> {
+             Prefs.putBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, true);
+@@ -679,6 +701,7 @@ public class VolumeDialogImpl implements VolumeDialog {
+                     mDialog.dismiss();
+                     cleanExpandedRows();
+                     mExpanded = false;
++                    updateExpandedSpacingH();
+                     mExpandRows.setExpanded(mExpanded);
+                 }, 50));
+         if (!isLandscape()) animator.translationX(getAnimatorX());
+@@ -1031,10 +1054,12 @@ public class VolumeDialogImpl implements VolumeDialog {
          final int alpha = useActiveColoring ? mActiveAlpha : mInactiveAlpha;
          if (tint == row.cachedTint) return;
          row.slider.setProgressTintList(tint);
