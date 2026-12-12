@@ -255,6 +255,19 @@ index 93c72211..72b767f7 100644
      <!-- The character used in keyguard_widget_12_hours_format and keyguard_widget_24_hours_format
           to represent a ":". -->
      <string name="keyguard_fancy_colon" translatable="false"></string>
+diff --git a/packages/SystemUI/res/color/segmented_button_text_selector.xml b/packages/SystemUI/res/color/segmented_button_text_selector.xml
+index d4f01816..ffa098a6 100644
+--- a/packages/SystemUI/res/color/segmented_button_text_selector.xml
++++ b/packages/SystemUI/res/color/segmented_button_text_selector.xml
+@@ -16,6 +16,6 @@
+ -->
+ 
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:state_selected="true" android:color="?android:attr/textColorPrimary"/>
+-    <item android:alpha="0.58" android:color="?android:attr/colorForeground"/>
++    <item android:state_selected="true" android:color="@color/qs_tile_label_inactive"/>
++    <item android:color="@color/qs_tile_label_secondary_inactive"/>
+ </selector>
 diff --git a/packages/SystemUI/res/drawable/brightness_mirror_background.xml b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
 index 43c9b73a..258f8492 100644
 --- a/packages/SystemUI/res/drawable/brightness_mirror_background.xml
@@ -618,6 +631,21 @@ index d9ed8233..b60e6a90 100644
      </item>
  </ripple>
 \ No newline at end of file
+diff --git a/packages/SystemUI/res/drawable/segmented_buttons_background.xml b/packages/SystemUI/res/drawable/segmented_buttons_background.xml
+index 755c917c..d05339d4 100644
+--- a/packages/SystemUI/res/drawable/segmented_buttons_background.xml
++++ b/packages/SystemUI/res/drawable/segmented_buttons_background.xml
+@@ -15,8 +15,8 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android" >
+ 
+-      <corners android:radius="@dimen/borderless_button_radius" />
++      <corners android:radius="18dp" />
+ 
+-      <solid android:color="?android:attr/colorPrimaryDark" />
++      <solid android:color="@color/qs_tile_bg_inactive" />
+ 
+ </shape>
 diff --git a/packages/SystemUI/res/drawable/volume_slider_dots.xml b/packages/SystemUI/res/drawable/volume_slider_dots.xml
 new file mode 100644
 index 00000000..8369e5f0
@@ -710,6 +738,22 @@ index 00000000..94477947
 +    <size android:width="1dp" android:height="12dp" />
 +    <solid android:color="@android:color/transparent" />
 +</shape>
+diff --git a/packages/SystemUI/res/drawable/zen_introduction_message_background.xml b/packages/SystemUI/res/drawable/zen_introduction_message_background.xml
+index e5b41a3f..f150a6b7 100644
+--- a/packages/SystemUI/res/drawable/zen_introduction_message_background.xml
++++ b/packages/SystemUI/res/drawable/zen_introduction_message_background.xml
+@@ -15,8 +15,8 @@
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android" >
+ 
+-      <corners android:radius="@dimen/borderless_button_radius" />
++      <corners android:radius="18dp" />
+ 
+-      <solid android:color="?android:attr/colorAccent" />
++      <solid android:color="@color/qs_tile_bg_inactive" />
+ 
+ </shape>
+\ No newline at end of file
 diff --git a/packages/SystemUI/res/layout/global_actions_item.xml b/packages/SystemUI/res/layout/global_actions_item.xml
 index 66a4b737..42bd225f 100644
 --- a/packages/SystemUI/res/layout/global_actions_item.xml
@@ -1336,6 +1380,68 @@ index 6128da86..11053f75 100644
              android:soundEffectsEnabled="false" />
      </LinearLayout>
  
+diff --git a/packages/SystemUI/res/layout/zen_mode_condition.xml b/packages/SystemUI/res/layout/zen_mode_condition.xml
+index ab52465b..88a7ed97 100644
+--- a/packages/SystemUI/res/layout/zen_mode_condition.xml
++++ b/packages/SystemUI/res/layout/zen_mode_condition.xml
+@@ -65,7 +65,7 @@
+         android:scaleType="center"
+         android:layout_toStartOf="@android:id/button2"
+         android:contentDescription="@string/accessibility_quick_settings_less_time"
+-        android:tint="?android:attr/textColorPrimary"
++        android:tint="@color/qs_tile_label_inactive"
+         android:src="@drawable/ic_qs_minus" />
+ 
+     <ImageView
+@@ -78,7 +78,7 @@
+         android:scaleType="center"
+         android:layout_centerVertical="true"
+         android:contentDescription="@string/accessibility_quick_settings_more_time"
+-        android:tint="?android:attr/textColorPrimary"
++        android:tint="@color/qs_tile_label_inactive"
+         android:src="@drawable/ic_qs_plus" />
+ 
+ </RelativeLayout>
+diff --git a/packages/SystemUI/res/layout/zen_mode_panel.xml b/packages/SystemUI/res/layout/zen_mode_panel.xml
+index 58624135..51b8d043 100644
+--- a/packages/SystemUI/res/layout/zen_mode_panel.xml
++++ b/packages/SystemUI/res/layout/zen_mode_panel.xml
+@@ -25,7 +25,7 @@
+         android:id="@+id/edit_container"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+-        android:background="?android:attr/colorPrimary"
++        android:background="@color/qs_panel_solid_bg"
+         android:clipChildren="false"
+         android:orientation="vertical">
+ 
+@@ -129,7 +129,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+         android:layout_gravity="center"
+-        android:background="?android:attr/colorPrimary"
++        android:background="@color/qs_panel_solid_bg"
+         android:gravity="center"
+         android:orientation="vertical">
+ 
+@@ -138,7 +138,7 @@
+             android:layout_width="56dp"
+             android:layout_height="56dp"
+             android:alpha="?android:attr/disabledAlpha"
+-            android:tint="?android:attr/colorForeground" />
++            android:tint="@color/qs_tile_label_inactive" />
+ 
+         <TextView
+             android:id="@android:id/title"
+@@ -152,7 +152,7 @@
+         android:id="@+id/auto_rule"
+         android:layout_width="match_parent"
+         android:layout_height="match_parent"
+-        android:background="?android:attr/colorPrimary"
++        android:background="@color/qs_panel_solid_bg"
+         android:layout_marginStart="16dp"
+         android:layout_marginEnd="16dp"
+         android:layout_marginTop="16dp"
 diff --git a/packages/SystemUI/res/values-in/cm_strings.xml b/packages/SystemUI/res/values-in/cm_strings.xml
 index 9310ecd5..92b71765 100644
 --- a/packages/SystemUI/res/values-in/cm_strings.xml
