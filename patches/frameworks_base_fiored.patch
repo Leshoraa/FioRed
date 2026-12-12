@@ -238,7 +238,7 @@ index 43c9b73a..258f8492 100644
      <corners android:radius="8dp" />
  </shape>
 diff --git a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
-index 45d8dc10..82fbb4c1 100644
+index 45d8dc10..52243cc3 100644
 --- a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
 +++ b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
 @@ -16,20 +16,18 @@
@@ -247,11 +247,13 @@ index 45d8dc10..82fbb4c1 100644
            android:gravity="center_vertical|fill_horizontal">
 -        <shape android:shape="rectangle"
 -               android:tint="?android:attr/colorControlActivated">
-+        <shape android:shape="rectangle">
-             <size android:height="@dimen/seek_bar_height" />
+-            <size android:height="@dimen/seek_bar_height" />
 -            <solid android:color="@color/white_disabled" />
+-            <corners android:radius="@dimen/seek_bar_corner_radius" />
++        <shape android:shape="rectangle">
++            <size android:height="@dimen/seek_bar_track_height" />
 +            <solid android:color="@color/qs_brightness_track_bg" />
-             <corners android:radius="@dimen/seek_bar_corner_radius" />
++            <corners android:radius="@dimen/seek_bar_track_corner_radius" />
          </shape>
      </item>
      <item android:id="@android:id/progress"
@@ -331,37 +333,6 @@ index 990cec6d..81f72b3a 100644
 +    <solid android:color="#FFFFFFFF" />
 +    <corners android:radius="14dp" />
 +</shape>
-diff --git a/packages/SystemUI/res/drawable/notification_clear_all_pill.xml b/packages/SystemUI/res/drawable/notification_clear_all_pill.xml
-new file mode 100644
-index 00000000..a10654e0
---- /dev/null
-+++ b/packages/SystemUI/res/drawable/notification_clear_all_pill.xml
-@@ -0,0 +1,25 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+  ~ Copyright (C) 2014 The Android Open Source Project
-+  ~
-+  ~ Licensed under the Apache License, Version 2.0 (the "License");
-+  ~ you may not use this file except in compliance with the License.
-+  ~ You may obtain a copy of the License at
-+  ~
-+  ~      http://www.apache.org/licenses/LICENSE-2.0
-+  ~
-+  ~ Unless required by applicable law or agreed to in writing, software
-+  ~ distributed under the License is distributed on an "AS IS" BASIS,
-+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+  ~ See the License for the specific language governing permissions and
-+  ~ limitations under the License
-+  -->
-+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-+        android:color="@color/notification_ripple_untinted_color">
-+    <item>
-+        <shape android:shape="rectangle">
-+            <solid android:color="@color/qs_tile_bg_inactive" />
-+            <corners android:radius="20dp" />
-+        </shape>
-+    </item>
-+</ripple>
 diff --git a/packages/SystemUI/res/drawable/notification_material_bg.xml b/packages/SystemUI/res/drawable/notification_material_bg.xml
 index ae456631..aee46278 100644
 --- a/packages/SystemUI/res/drawable/notification_material_bg.xml
@@ -387,95 +358,6 @@ index b6a8b70b..bcaf57a3 100644
          </shape>
      </item>
  </ripple>
-diff --git a/packages/SystemUI/res/drawable/power_menu_card_bg.xml b/packages/SystemUI/res/drawable/power_menu_card_bg.xml
-new file mode 100644
-index 00000000..32f0bd16
---- /dev/null
-+++ b/packages/SystemUI/res/drawable/power_menu_card_bg.xml
-@@ -0,0 +1,21 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+     Copyright (C) 2018 The Android Open Source Project
-+
-+     Licensed under the Apache License, Version 2.0 (the "License");
-+     you may not use this file except in compliance with the License.
-+     You may obtain a copy of the License at
-+
-+          http://www.apache.org/licenses/LICENSE-2.0
-+
-+     Unless required by applicable law or agreed to in writing, software
-+     distributed under the License is distributed on an "AS IS" BASIS,
-+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+     See the License for the specific language governing permissions and
-+     limitations under the License.
-+-->
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"
-+       android:shape="rectangle">
-+    <solid android:color="@color/power_menu_bg" />
-+    <corners android:radius="36dp" />
-+</shape>
-diff --git a/packages/SystemUI/res/drawable/power_menu_fastboot_bg.xml b/packages/SystemUI/res/drawable/power_menu_fastboot_bg.xml
-new file mode 100644
-index 00000000..90dcf4aa
---- /dev/null
-+++ b/packages/SystemUI/res/drawable/power_menu_fastboot_bg.xml
-@@ -0,0 +1,25 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+     Copyright (C) 2018 The Android Open Source Project
-+
-+     Licensed under the Apache License, Version 2.0 (the "License");
-+     you may not use this file except in compliance with the License.
-+     You may obtain a copy of the License at
-+
-+          http://www.apache.org/licenses/LICENSE-2.0
-+
-+     Unless required by applicable law or agreed to in writing, software
-+     distributed under the License is distributed on an "AS IS" BASIS,
-+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+     See the License for the specific language governing permissions and
-+     limitations under the License.
-+-->
-+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-+        android:color="#28000000">
-+    <item>
-+        <shape android:shape="rectangle">
-+            <solid android:color="@color/power_menu_fastboot_bg" />
-+            <corners android:radius="24dp" />
-+        </shape>
-+    </item>
-+</ripple>
-diff --git a/packages/SystemUI/res/drawable/power_menu_item_bg.xml b/packages/SystemUI/res/drawable/power_menu_item_bg.xml
-new file mode 100644
-index 00000000..ab69e27f
---- /dev/null
-+++ b/packages/SystemUI/res/drawable/power_menu_item_bg.xml
-@@ -0,0 +1,25 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!--
-+     Copyright (C) 2018 The Android Open Source Project
-+
-+     Licensed under the Apache License, Version 2.0 (the "License");
-+     you may not use this file except in compliance with the License.
-+     You may obtain a copy of the License at
-+
-+          http://www.apache.org/licenses/LICENSE-2.0
-+
-+     Unless required by applicable law or agreed to in writing, software
-+     distributed under the License is distributed on an "AS IS" BASIS,
-+     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-+     See the License for the specific language governing permissions and
-+     limitations under the License.
-+-->
-+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-+        android:color="@color/notification_ripple_tinted_color">
-+    <item>
-+        <shape android:shape="rectangle">
-+            <solid android:color="@color/power_menu_item_bg" />
-+            <corners android:radius="24dp" />
-+        </shape>
-+    </item>
-+</ripple>
 diff --git a/packages/SystemUI/res/drawable/qs_background_primary.xml b/packages/SystemUI/res/drawable/qs_background_primary.xml
 index dd74cadd..95b1d9e2 100644
 --- a/packages/SystemUI/res/drawable/qs_background_primary.xml
@@ -942,6 +824,20 @@ index 94189bb9..3f142ec1 100644
  
 -</LinearLayout>
 +</FrameLayout>
+diff --git a/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml b/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
+index 9d1b8153..95d3a235 100644
+--- a/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
++++ b/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
+@@ -37,7 +37,8 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_gravity="center_vertical"
+-        android:layout_marginEnd="8dp"
++        android:layout_marginStart="16dp"
++        android:layout_marginEnd="4dp"
+         android:src="@drawable/ic_qs_brightness_auto_off"
+         android:contentDescription="@null"
+         android:visibility="gone" />
 diff --git a/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml b/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
 index ed18dc72..910c4353 100644
 --- a/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
@@ -1114,7 +1010,7 @@ index ec1739d0..c5878f5d 100644
      <string name="global_action_restart_download">Download</string>
  
 diff --git a/packages/SystemUI/res/values/colors.xml b/packages/SystemUI/res/values/colors.xml
-index 07f1ee08..39bf39e6 100644
+index 07f1ee08..170150a0 100644
 --- a/packages/SystemUI/res/values/colors.xml
 +++ b/packages/SystemUI/res/values/colors.xml
 @@ -74,28 +74,28 @@
@@ -1171,7 +1067,7 @@ index 07f1ee08..39bf39e6 100644
 +    <color name="qs_tile_label_secondary_active">#ff55555a</color>
 +    <color name="qs_tile_label_inactive">#ffffffff</color>
 +    <color name="qs_tile_label_secondary_inactive">#ff9e9ea4</color>
-+    <color name="qs_brightness_track_bg">#ff222226</color>
++    <color name="qs_brightness_track_bg">#ff5a5a60</color>
 +    <color name="qs_brightness_fill">#ffffffff</color>
 +    <color name="qs_brightness_icon_tint">#ff0a0a0a</color>
 +
@@ -1217,7 +1113,7 @@ index 6ff6e827..fa8ffd47 100644
      <!-- Whether or the notifications can be shown and dismissed with a drag. -->
      <bool name="config_enableNotificationShadeDrag">true</bool>
 diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
-index a5093520..7ec83004 100644
+index a5093520..8badcb37 100644
 --- a/packages/SystemUI/res/values/dimens.xml
 +++ b/packages/SystemUI/res/values/dimens.xml
 @@ -108,7 +108,7 @@
@@ -1261,7 +1157,7 @@ index a5093520..7ec83004 100644
      <dimen name="qs_tile_divider_height">1dp</dimen>
      <dimen name="qs_panel_padding">16dp</dimen>
      <dimen name="qs_dual_tile_height">112dp</dimen>
-@@ -424,8 +424,8 @@
+@@ -424,8 +424,10 @@
      <!-- Padding between subtitles and the following text in the QSFooter dialog -->
      <dimen name="qs_footer_dialog_subtitle_padding">20dp</dimen>
  
@@ -1269,10 +1165,12 @@ index a5093520..7ec83004 100644
 -    <dimen name="seek_bar_corner_radius">3dp</dimen>
 +    <dimen name="seek_bar_height">40dp</dimen>
 +    <dimen name="seek_bar_corner_radius">20dp</dimen>
++    <dimen name="seek_bar_track_height">4dp</dimen>
++    <dimen name="seek_bar_track_corner_radius">2dp</dimen>
  
      <!-- Zen mode panel: condition item button padding -->
      <dimen name="zen_mode_condition_detail_button_padding">8dp</dimen>
-@@ -452,7 +452,7 @@
+@@ -452,7 +454,7 @@
      <dimen name="z_distance_between_notifications">0.5dp</dimen>
  
      <!-- The height of the divider between the individual notifications. -->
