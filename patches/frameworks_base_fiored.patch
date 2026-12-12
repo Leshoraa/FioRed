@@ -2076,7 +2076,7 @@ index 6a387971..d159aa53 100644
  
      public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
 diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-index 675793bc..7db86ee4 100644
+index 675793bc..12b6320c 100644
 --- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 @@ -59,6 +59,10 @@ import android.os.VibrationEffect;
@@ -2147,57 +2147,74 @@ index 675793bc..7db86ee4 100644
              ((FrameLayout.LayoutParams) mExpandRows.getLayoutParams()).gravity = Gravity.LEFT;
              mExpandRows.setRotation(-90);
          }
-@@ -508,21 +519,78 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -508,6 +519,9 @@ public class VolumeDialogImpl implements VolumeDialog {
              return true;
          });
          mExpandRows.setOnClickListener(v -> {
 +            final View mainPanel = mDialog.findViewById(R.id.main);
++            if (mainPanel == null) return;
++            mainPanel.animate().cancel();
              if (!mExpanded) {
-+                TransitionSet transition = new TransitionSet()
-+                        .setOrdering(TransitionSet.ORDERING_TOGETHER)
-+                        .addTransition(new ChangeBounds()
-+                                .setDuration(280)
-+                                .setInterpolator(new OvershootInterpolator(0.35f)))
-+                        .addTransition(new Fade(Fade.IN)
-+                                .setDuration(180)
-+                                .setStartDelay(50));
-+                TransitionManager.beginDelayedTransition(mDialogView, transition);
                  addRow(AudioManager.STREAM_RING, R.drawable.ic_volume_ringer,
                          R.drawable.ic_volume_ringer_mute, true, false);
-                 addRow(AudioManager.STREAM_ALARM, R.drawable.ic_volume_alarm,
+@@ -515,14 +529,85 @@ public class VolumeDialogImpl implements VolumeDialog {
                          R.drawable.ic_volume_alarm_mute, true, false);
                  updateAllActiveRows();
                  mExpanded = true;
 +                updateExpandedSpacingH();
 +                mExpandRows.setExpanded(true);
++                for (final VolumeRow row : mRows) {
++                    if (row.stream != mActiveStream && row.view.isShown()) {
++                        row.view.setAlpha(0f);
++                    }
++                }
++                mainPanel.getViewTreeObserver().addOnPreDrawListener(
++                        new android.view.ViewTreeObserver.OnPreDrawListener() {
++                            @Override
++                            public boolean onPreDraw() {
++                                mainPanel.getViewTreeObserver().removeOnPreDrawListener(this);
++                                mainPanel.setPivotX(mVolumePanelOnLeft ? 0f : mainPanel.getWidth());
++                                mainPanel.setScaleX(0.32f);
++                                mainPanel.animate()
++                                        .scaleX(1f)
++                                        .setDuration(240)
++                                        .setInterpolator(new DecelerateInterpolator(2.2f))
++                                        .start();
++                                for (final VolumeRow row : mRows) {
++                                    if (row.stream != mActiveStream && row.view.isShown()) {
++                                        row.view.animate()
++                                                .alpha(1f)
++                                                .setStartDelay(60)
++                                                .setDuration(180)
++                                                .start();
++                                    }
++                                }
++                                return false;
++                            }
++                        });
              } else {
 -                cleanExpandedRows();
                  mExpanded = false;
 +                mExpandRows.setExpanded(false);
++                mainPanel.setPivotX(mVolumePanelOnLeft ? 0f : mainPanel.getWidth());
 +                for (final VolumeRow row : mRows) {
 +                    if (row.stream != mActiveStream && row.view.isShown()) {
-+                        row.view.animate().alpha(0f).setDuration(100).start();
++                        row.view.animate().alpha(0f).setDuration(90).start();
 +                    }
 +                }
-+                mDialogView.postDelayed(() -> {
-+                    TransitionManager.endTransitions(mDialogView);
-+                    for (final VolumeRow row : mRows) {
-+                        row.view.setAlpha(1f);
-+                    }
-+                    cleanExpandedRows();
-+                    updateExpandedSpacingH();
-+                    if (mainPanel != null) {
-+                        mainPanel.post(() -> {
-+                            mainPanel.setPivotX(mVolumePanelOnLeft ? 0f : mainPanel.getWidth());
-+                            mainPanel.setScaleX(1.08f);
-+                            mainPanel.animate()
-+                                    .scaleX(1f)
-+                                    .setDuration(180)
-+                                    .setInterpolator(new DecelerateInterpolator(2.0f))
-+                                    .start();
-+                        });
-+                    }
-+                }, 105);
++                mainPanel.animate()
++                        .scaleX(0.28f)
++                        .setDuration(190)
++                        .setInterpolator(new DecelerateInterpolator(2.0f))
++                        .withEndAction(() -> {
++                            mainPanel.setScaleX(1f);
++                            for (final VolumeRow row : mRows) {
++                                row.view.setAlpha(1f);
++                            }
++                            cleanExpandedRows();
++                            updateExpandedSpacingH();
++                        })
++                        .start();
              }
 -            mExpandRows.setExpanded(mExpanded);
          });
@@ -2228,7 +2245,7 @@ index 675793bc..7db86ee4 100644
      public void initRingerH() {
          mRingerIcon.setOnClickListener(v -> {
              Prefs.putBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, true);
-@@ -679,6 +747,7 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -679,6 +764,7 @@ public class VolumeDialogImpl implements VolumeDialog {
                      mDialog.dismiss();
                      cleanExpandedRows();
                      mExpanded = false;
@@ -2236,7 +2253,7 @@ index 675793bc..7db86ee4 100644
                      mExpandRows.setExpanded(mExpanded);
                  }, 50));
          if (!isLandscape()) animator.translationX(getAnimatorX());
-@@ -1031,10 +1100,12 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -1031,10 +1117,12 @@ public class VolumeDialogImpl implements VolumeDialog {
          final int alpha = useActiveColoring ? mActiveAlpha : mInactiveAlpha;
          if (tint == row.cachedTint) return;
          row.slider.setProgressTintList(tint);
