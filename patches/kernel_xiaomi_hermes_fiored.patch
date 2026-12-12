@@ -107,6 +107,79 @@ index b223267f..57d2abfc 100644
  static unsigned int
  random_poll(struct file *file, poll_table * wait)
  {
+diff --git a/drivers/input/touchscreen/doubletap2wake.c b/drivers/input/touchscreen/doubletap2wake.c
+index 7123cc70..3191769a 100644
+--- a/drivers/input/touchscreen/doubletap2wake.c
++++ b/drivers/input/touchscreen/doubletap2wake.c
+@@ -221,7 +221,8 @@ static void dt2w_input_event(struct input_handle *handle, unsigned int type,
+ 	if (!dt2w_scr_suspended)
+ 		return;
+ 
+-	if (code == ABS_MT_SLOT) {
++	/* FioRed OS (Fioren / Leshoraa): allow slot 0 on Type-B panels (Atmel maXTouch) */
++	if (code == ABS_MT_SLOT && value > 0) {
+ 		doubletap2wake_reset();
+ 		return;
+ 	}
+diff --git a/drivers/input/touchscreen/mediatek/atmel336t/atmel_mxt_ts.c b/drivers/input/touchscreen/mediatek/atmel336t/atmel_mxt_ts.c
+index c5fbcccb..d5a52eab 100755
+--- a/drivers/input/touchscreen/mediatek/atmel336t/atmel_mxt_ts.c
++++ b/drivers/input/touchscreen/mediatek/atmel336t/atmel_mxt_ts.c
+@@ -2374,11 +2374,11 @@ static void mxt_proc_T115_messages(struct mxt_data *data, u8 *msg)
+ }
+ 
+ /*
+-T100: ×ø±êÐÅÏ¢µÄmessage
+-T6: Ð¾Æ¬×´Ì¬ÐÅÏ¢:¸´Î», Ð£×¼
+-T9: TÏµÁÐÐ¾Æ¬Ã»ÓÐT9
+-T25: Ð¾Æ¬×Ô¼ìÓ²¼þÓÐÃ»ÓÐ¶ÌÂ·,µçÑ¹ÊÇ·ñÕý³£
+-T19: Î´Ê¹ÓÃ
++T100: åæ ‡ä¿¡æ¯çš„message
++T6: èŠ¯ç‰‡çŠ¶æ€ä¿¡æ¯:å¤ä½, æ ¡å‡†
++T9: Tç³»åˆ—èŠ¯ç‰‡æ²¡æœ‰T9
++T25: èŠ¯ç‰‡è‡ªæ£€ç¡¬ä»¶æœ‰æ²¡æœ‰çŸ­è·¯,ç”µåŽ‹æ˜¯å¦æ­£å¸¸
++T19: æœªä½¿ç”¨
+ */
+ static int mxt_proc_message(struct mxt_data *data, u8 *message)
+ {
+@@ -5958,11 +5958,25 @@ static int fb_notifier_callback(struct notifier_block *self,
+ 	return 0;
+ }
+ #elif defined(CONFIG_HAS_EARLYSUSPEND)
++#if defined(CONFIG_TOUCHSCREEN_DOUBLETAP2WAKE)
++/* Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) */
++extern int dt2w_switch;
++#endif
++static bool mxt_dt2w_kept_awake = false;
++
+ static void mxt_early_suspend(struct early_suspend *es)
+ {
+ 	struct mxt_data *mxt;
+ 	mxt = container_of(es, struct mxt_data, early_suspend);
+ 
++#if defined(CONFIG_TOUCHSCREEN_DOUBLETAP2WAKE)
++	if (dt2w_switch > 0) {
++		mxt_dt2w_kept_awake = true;
++		return;
++	}
++#endif
++	mxt_dt2w_kept_awake = false;
++
+ 	if (mxt_suspend(&mxt->client->dev) != 0)
+ 		dev_err(&mxt->client->dev, "%s: failed\n", __func__);
+ }
+@@ -5972,6 +5986,11 @@ static void mxt_late_resume(struct early_suspend *es)
+ 	struct mxt_data *mxt;
+ 	mxt = container_of(es, struct mxt_data, early_suspend);
+ 
++	if (mxt_dt2w_kept_awake) {
++		mxt_dt2w_kept_awake = false;
++		return;
++	}
++
+ 	if (mxt_resume(&mxt->client->dev) != 0)
+ 		dev_err(&mxt->client->dev, "%s: failed\n", __func__);
+ }
 diff --git a/include/linux/syscalls.h b/include/linux/syscalls.h
 index 988ad055..d4aeb29a 100644
 --- a/include/linux/syscalls.h
