@@ -1,0 +1,85 @@
+diff --git a/src/com/android/launcher3/IconProvider.java b/src/com/android/launcher3/IconProvider.java
+index b469a8f..14d71f7 100644
+--- a/src/com/android/launcher3/IconProvider.java
++++ b/src/com/android/launcher3/IconProvider.java
+@@ -28,7 +28,7 @@ public class IconProvider {
+             locale = Locale.getDefault().toString();
+         }
+ 
+-        mSystemState = locale + "," + Build.VERSION.SDK_INT;
++        mSystemState = locale + "," + Build.VERSION.SDK_INT + ",fiored_mono_v1";
+     }
+ 
+     public String getIconSystemState(String packageName) {
+diff --git a/src/com/android/launcher3/graphics/LauncherIcons.java b/src/com/android/launcher3/graphics/LauncherIcons.java
+index 333fe59..4faf08f 100644
+--- a/src/com/android/launcher3/graphics/LauncherIcons.java
++++ b/src/com/android/launcher3/graphics/LauncherIcons.java
+@@ -30,6 +30,9 @@ import android.content.res.Resources;
+ import android.graphics.Bitmap;
+ import android.graphics.Canvas;
+ import android.graphics.Color;
++import android.graphics.ColorMatrix;
++import android.graphics.ColorMatrixColorFilter;
++import android.graphics.Paint;
+ import android.graphics.PaintFlagsDrawFilter;
+ import android.graphics.Rect;
+ import android.graphics.RectF;
+@@ -62,7 +65,36 @@ import com.android.launcher3.util.Themes;
+  */
+ public class LauncherIcons implements AutoCloseable {
+ 
+-    private static final int DEFAULT_WRAPPER_BACKGROUND = Color.WHITE;
++    private static final int DEFAULT_WRAPPER_BACKGROUND = 0xFF1C1C1F;
++
++    private static Paint sMonochromePaint;
++
++    private static Paint getMonochromePaint() {
++        if (sMonochromePaint == null) {
++            ColorMatrix desat = new ColorMatrix();
++            desat.setSaturation(0f);
++            float c = 1.22f;
++            float t = -24f;
++            ColorMatrix contrast = new ColorMatrix(new float[] {
++                    c, 0, 0, 0, t,
++                    0, c, 0, 0, t,
++                    0, 0, c, 0, t,
++                    0, 0, 0, 1, 0
++            });
++            desat.postConcat(contrast);
++            Paint p = new Paint(FILTER_BITMAP_FLAG | DITHER_FLAG);
++            p.setColorFilter(new ColorMatrixColorFilter(desat));
++            sMonochromePaint = p;
++        }
++        return sMonochromePaint;
++    }
++
++    private static Bitmap toMonochrome(Bitmap src) {
++        Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
++        Canvas c = new Canvas(out);
++        c.drawBitmap(src, 0, 0, getMonochromePaint());
++        return out;
++    }
+ 
+     public static final Object sPoolSync = new Object();
+     private static LauncherIcons sPool;
+@@ -170,7 +202,7 @@ public class LauncherIcons implements AutoCloseable {
+      */
+     public BitmapInfo createIconBitmap(Bitmap icon) {
+         if (mIconBitmapSize == icon.getWidth() && mIconBitmapSize == icon.getHeight()) {
+-            return BitmapInfo.fromBitmap(icon);
++            return BitmapInfo.fromBitmap(toMonochrome(icon));
+         }
+         return BitmapInfo.fromBitmap(
+                 createIconBitmap(new BitmapDrawable(mContext.getResources(), icon), 1f));
+@@ -351,7 +383,9 @@ public class LauncherIcons implements AutoCloseable {
+         icon.setBounds(mOldBounds);
+         mCanvas.setBitmap(null);
+ 
+-        return bitmap;
++        Bitmap mono = toMonochrome(bitmap);
++        bitmap.recycle();
++        return mono;
+     }
+ 
+     public BitmapInfo createShortcutIcon(ShortcutInfoCompat shortcutInfo) {
