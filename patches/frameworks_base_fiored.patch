@@ -237,23 +237,46 @@ index 43c9b73a..258f8492 100644
 +    <solid android:color="@color/qs_panel_solid_bg" />
      <corners android:radius="8dp" />
  </shape>
+diff --git a/packages/SystemUI/res/drawable/brightness_pill_cap.xml b/packages/SystemUI/res/drawable/brightness_pill_cap.xml
+new file mode 100644
+index 00000000..0f1228c8
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/brightness_pill_cap.xml
+@@ -0,0 +1,19 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2018 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++       android:shape="oval">
++    <solid android:color="@color/qs_brightness_fill" />
++</shape>
 diff --git a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
-index 45d8dc10..52243cc3 100644
+index 45d8dc10..846ad8df 100644
 --- a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
 +++ b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
-@@ -16,20 +16,18 @@
+@@ -16,21 +16,17 @@
  <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
      <item android:id="@android:id/background"
            android:gravity="center_vertical|fill_horizontal">
 -        <shape android:shape="rectangle"
 -               android:tint="?android:attr/colorControlActivated">
--            <size android:height="@dimen/seek_bar_height" />
++        <shape android:shape="rectangle">
+             <size android:height="@dimen/seek_bar_height" />
 -            <solid android:color="@color/white_disabled" />
 -            <corners android:radius="@dimen/seek_bar_corner_radius" />
-+        <shape android:shape="rectangle">
-+            <size android:height="@dimen/seek_bar_track_height" />
-+            <solid android:color="@color/qs_brightness_track_bg" />
-+            <corners android:radius="@dimen/seek_bar_track_corner_radius" />
++            <solid android:color="@android:color/transparent" />
          </shape>
      </item>
      <item android:id="@android:id/progress"
@@ -264,12 +287,39 @@ index 45d8dc10..52243cc3 100644
 +            <shape android:shape="rectangle">
                  <size android:height="@dimen/seek_bar_height" />
 -                <solid android:color="@android:color/white" />
+-                <corners android:radius="@dimen/seek_bar_corner_radius" />
 +                <solid android:color="@color/qs_brightness_fill" />
-                 <corners android:radius="@dimen/seek_bar_corner_radius" />
              </shape>
          </scale>
+     </item>
+diff --git a/packages/SystemUI/res/drawable/brightness_track_rail.xml b/packages/SystemUI/res/drawable/brightness_track_rail.xml
+new file mode 100644
+index 00000000..4ab88986
+--- /dev/null
++++ b/packages/SystemUI/res/drawable/brightness_track_rail.xml
+@@ -0,0 +1,20 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2018 The Android Open Source Project
++
++     Licensed under the Apache License, Version 2.0 (the "License");
++     you may not use this file except in compliance with the License.
++     You may obtain a copy of the License at
++
++          http://www.apache.org/licenses/LICENSE-2.0
++
++     Unless required by applicable law or agreed to in writing, software
++     distributed under the License is distributed on an "AS IS" BASIS,
++     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++     See the License for the specific language governing permissions and
++     limitations under the License.
++-->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++       android:shape="rectangle">
++    <solid android:color="@color/qs_brightness_track_bg" />
++    <corners android:radius="@dimen/seek_bar_track_corner_radius" />
++</shape>
 diff --git a/packages/SystemUI/res/drawable/ic_brightness_thumb.xml b/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
-index 6f3da752..07664c76 100644
+index 6f3da752..8ebd0fc6 100644
 --- a/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
 +++ b/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
 @@ -1,3 +1,4 @@
@@ -277,29 +327,38 @@ index 6f3da752..07664c76 100644
  <!--
  Copyright (C) 2017 The Android Open Source Project
  
-@@ -13,17 +14,8 @@ Copyright (C) 2017 The Android Open Source Project
-     See the License for the specific language governing permissions and
+@@ -14,16 +15,22 @@ Copyright (C) 2017 The Android Open Source Project
      limitations under the License.
  -->
--<vector xmlns:android="http://schemas.android.com/apk/res/android"
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
 -        android:width="24dp"
 -        android:height="24dp"
 -        android:viewportWidth="24.0"
 -        android:viewportHeight="24.0">
--
--    <path
++        android:width="40dp"
++        android:height="40dp"
++        android:viewportWidth="40.0"
++        android:viewportHeight="40.0">
+ 
+     <path
 -        android:pathData="M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z"
 -        android:fillColor="?android:attr/colorPrimary" />
--
++        android:fillColor="@color/qs_brightness_fill"
++        android:pathData="M20,0 A20,20 0 1,1 20,40 A20,20 0 1,1 20,0 Z" />
+ 
 -    <path
 -        android:pathData=" M20,8.69 V4h-4.69L12,0.69L8.69,4H4v4.69L0.69,12L4,15.31V20h4.69L12,23.31L15.31,20H20v-4.69L23.31,12L20,8.69z M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z M12,7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5s5,-2.24 5,-5S14.76,7 12,7z"
 -        android:fillColor="?android:attr/colorControlActivated" />
--</vector>
-+<shape xmlns:android="http://schemas.android.com/apk/res/android"
-+       android:shape="rectangle">
-+    <size android:width="1dp" android:height="40dp" />
-+    <solid android:color="@android:color/transparent" />
-+</shape>
++    <group
++        android:translateX="10"
++        android:translateY="10"
++        android:scaleX="0.83333"
++        android:scaleY="0.83333">
++        <path
++            android:fillColor="@color/qs_brightness_icon_tint"
++            android:pathData="M20,8.69 V4h-4.69L12,0.69L8.69,4H4v4.69L0.69,12L4,15.31V20h4.69L12,23.31L15.31,20H20v-4.69L23.31,12L20,8.69z M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z M12,7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5s5,-2.24 5,-5S14.76,7 12,7z" />
++    </group>
+ </vector>
 diff --git a/packages/SystemUI/res/drawable/ic_qs_circle.xml b/packages/SystemUI/res/drawable/ic_qs_circle.xml
 index 990cec6d..81f72b3a 100644
 --- a/packages/SystemUI/res/drawable/ic_qs_circle.xml
@@ -945,15 +1004,37 @@ index 856d76f5..e90638f9 100644
      </com.android.systemui.statusbar.AlphaOptimizedFrameLayout>
  </com.android.systemui.statusbar.FooterView>
 diff --git a/packages/SystemUI/res/layout/status_bar_toggle_slider.xml b/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
-index 942f3dd0..7eac6fc2 100644
+index 942f3dd0..82e489ef 100644
 --- a/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
 +++ b/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
-@@ -31,19 +31,30 @@
+@@ -28,19 +28,39 @@
+         android:background="@*android:drawable/switch_track_material"
+         android:visibility="gone"
+         />
++    <View
++        android:layout_width="0dp"
++        android:layout_height="@dimen/seek_bar_track_height"
++        android:layout_toEndOf="@id/toggle"
++        android:layout_centerVertical="true"
++        android:layout_alignParentStart="true"
++        android:layout_alignParentEnd="true"
++        android:background="@drawable/brightness_track_rail"
++        android:importantForAccessibility="no"
++        />
++    <View
++        android:layout_width="@dimen/seek_bar_height"
++        android:layout_height="@dimen/seek_bar_height"
++        android:layout_toEndOf="@id/toggle"
++        android:layout_centerVertical="true"
++        android:layout_alignParentStart="true"
++        android:background="@drawable/brightness_pill_cap"
++        android:importantForAccessibility="no"
++        />
      <com.android.systemui.settings.ToggleSeekBar
          android:id="@+id/slider"
          android:layout_width="0dp"
 -        android:layout_height="wrap_content"
-+        android:layout_height="40dp"
++        android:layout_height="@dimen/seek_bar_height"
          android:layout_toEndOf="@id/toggle"
          android:layout_centerVertical="true"
          android:layout_alignParentStart="true"
@@ -962,28 +1043,15 @@ index 942f3dd0..7eac6fc2 100644
 -        android:paddingEnd="20dp"
 -        android:paddingTop="16dp"
 -        android:paddingBottom="16dp"
-+        android:paddingStart="0dp"
-+        android:paddingEnd="0dp"
++        android:paddingStart="@dimen/seek_bar_corner_radius"
++        android:paddingEnd="@dimen/seek_bar_corner_radius"
 +        android:paddingTop="0dp"
 +        android:paddingBottom="0dp"
          android:thumb="@drawable/ic_brightness_thumb"
-+        android:thumbOffset="0dp"
++        android:thumbOffset="@dimen/seek_bar_corner_radius"
          android:progressDrawable="@drawable/brightness_progress_drawable"
          android:splitTrack="false"
          />
-+    <ImageView
-+        android:layout_width="20dp"
-+        android:layout_height="20dp"
-+        android:layout_alignStart="@id/slider"
-+        android:layout_centerVertical="true"
-+        android:layout_marginStart="14dp"
-+        android:src="@drawable/ic_qs_brightness_auto_off"
-+        android:tint="@color/qs_brightness_icon_tint"
-+        android:importantForAccessibility="no"
-+        />
-     <TextView
-         android:id="@+id/label"
-         android:layout_width="0dp"
 diff --git a/packages/SystemUI/res/values-in/cm_strings.xml b/packages/SystemUI/res/values-in/cm_strings.xml
 index 9310ecd5..92b71765 100644
 --- a/packages/SystemUI/res/values-in/cm_strings.xml
