@@ -1,8 +1,14 @@
 diff --git a/res/drawable/all_apps_search_hint.xml b/res/drawable/all_apps_search_hint.xml
-index b2ff7a4..b6d5447 100644
+index b2ff7a4..0404ced 100644
 --- a/res/drawable/all_apps_search_hint.xml
 +++ b/res/drawable/all_apps_search_hint.xml
-@@ -16,5 +16,5 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2016 The Android Open Source Project
+ 
+@@ -16,5 +17,5 @@
  -->
  <selector xmlns:android="http://schemas.android.com/apk/res/android">
      <item android:color="@android:color/transparent" android:state_focused="true" />
@@ -11,10 +17,16 @@ index b2ff7a4..b6d5447 100644
  </selector>
 \ No newline at end of file
 diff --git a/res/drawable/bg_all_apps_searchbox.xml b/res/drawable/bg_all_apps_searchbox.xml
-index c324927..5dd038f 100644
+index c324927..6e6b27b 100644
 --- a/res/drawable/bg_all_apps_searchbox.xml
 +++ b/res/drawable/bg_all_apps_searchbox.xml
-@@ -14,6 +14,6 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2018 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -14,6 +15,6 @@
       limitations under the License.
  -->
  <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -25,10 +37,16 @@ index c324927..5dd038f 100644
  </shape>
 \ No newline at end of file
 diff --git a/res/drawable/ic_allapps_search.xml b/res/drawable/ic_allapps_search.xml
-index 2aeb947..a65c043 100644
+index 2aeb947..726434d 100644
 --- a/res/drawable/ic_allapps_search.xml
 +++ b/res/drawable/ic_allapps_search.xml
-@@ -19,6 +19,6 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?><!--
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+      Copyright (C) 2016 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -19,6 +20,6 @@
      android:viewportHeight="24.0"
      android:viewportWidth="24.0">
      <path
@@ -37,10 +55,16 @@ index 2aeb947..a65c043 100644
          android:pathData="M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z" />
  </vector>
 diff --git a/res/layout/search_container_all_apps.xml b/res/layout/search_container_all_apps.xml
-index fd9cb60..1fc90ce 100644
+index fd9cb60..60a2773 100644
 --- a/res/layout/search_container_all_apps.xml
 +++ b/res/layout/search_container_all_apps.xml
-@@ -21,7 +21,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2017 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -21,7 +22,7 @@
      android:layout_centerHorizontal="true"
      android:layout_gravity="top|center_horizontal"
      android:background="@drawable/bg_all_apps_searchbox"
@@ -49,7 +73,7 @@ index fd9cb60..1fc90ce 100644
      android:focusableInTouchMode="true"
      android:gravity="center"
      android:hint="@string/all_apps_search_bar_hint"
-@@ -32,7 +32,7 @@
+@@ -32,7 +33,7 @@
      android:saveEnabled="false"
      android:scrollHorizontally="true"
      android:singleLine="true"
@@ -60,10 +84,17 @@ index fd9cb60..1fc90ce 100644
      android:translationY="24dp" />
 \ No newline at end of file
 diff --git a/src/com/android/launcher3/IconProvider.java b/src/com/android/launcher3/IconProvider.java
-index b469a8f..d585257 100644
+index b469a8f..d48f67e 100644
 --- a/src/com/android/launcher3/IconProvider.java
 +++ b/src/com/android/launcher3/IconProvider.java
-@@ -28,7 +28,7 @@ public class IconProvider {
+@@ -1,3 +1,6 @@
++/*
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
++ */
+ package com.android.launcher3;
+ 
+ import android.content.Context;
+@@ -28,7 +31,7 @@ public class IconProvider {
              locale = Locale.getDefault().toString();
          }
  
@@ -73,10 +104,17 @@ index b469a8f..d585257 100644
  
      public String getIconSystemState(String packageName) {
 diff --git a/src/com/android/launcher3/graphics/LauncherIcons.java b/src/com/android/launcher3/graphics/LauncherIcons.java
-index 333fe59..9a3f787 100644
+index 333fe59..4988aa6 100644
 --- a/src/com/android/launcher3/graphics/LauncherIcons.java
 +++ b/src/com/android/launcher3/graphics/LauncherIcons.java
-@@ -62,7 +62,186 @@ import com.android.launcher3.util.Themes;
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2016 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -62,7 +63,186 @@ import com.android.launcher3.util.Themes;
   */
  public class LauncherIcons implements AutoCloseable {
  
@@ -264,7 +302,7 @@ index 333fe59..9a3f787 100644
  
      public static final Object sPoolSync = new Object();
      private static LauncherIcons sPool;
-@@ -170,7 +349,7 @@ public class LauncherIcons implements AutoCloseable {
+@@ -170,7 +350,7 @@ public class LauncherIcons implements AutoCloseable {
       */
      public BitmapInfo createIconBitmap(Bitmap icon) {
          if (mIconBitmapSize == icon.getWidth() && mIconBitmapSize == icon.getHeight()) {
@@ -273,7 +311,7 @@ index 333fe59..9a3f787 100644
          }
          return BitmapInfo.fromBitmap(
                  createIconBitmap(new BitmapDrawable(mContext.getResources(), icon), 1f));
-@@ -336,22 +515,38 @@ public class LauncherIcons implements AutoCloseable {
+@@ -336,22 +516,38 @@ public class LauncherIcons implements AutoCloseable {
          final int left = (textureWidth-width) / 2;
          final int top = (textureHeight-height) / 2;
  

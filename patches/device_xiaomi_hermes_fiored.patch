@@ -1,8 +1,13 @@
 diff --git a/device.mk b/device.mk
-index da180c8..0806a7f 100755
+index da180c8..5c65595 100755
 --- a/device.mk
 +++ b/device.mk
-@@ -31,7 +31,6 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
+@@ -1,3 +1,4 @@
++# Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+ # Path
+ DEVICE_PATH := device/xiaomi/hermes
+ 
+@@ -31,7 +32,6 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
  # Apps
  PRODUCT_PACKAGES += \
      Snap \
@@ -11,10 +16,17 @@ index da180c8..0806a7f 100755
      init.spectrum \
      privapp-permissions-com.hq.spectrumsuper
 diff --git a/include/camera/MtkCameraParameters.h b/include/camera/MtkCameraParameters.h
-index 9072f26..42f0a3f 100644
+index 9072f26..bfa10d7 100644
 --- a/include/camera/MtkCameraParameters.h
 +++ b/include/camera/MtkCameraParameters.h
-@@ -171,6 +171,9 @@ public:
+@@ -1,3 +1,6 @@
++/*
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
++ */
+ /* Copyright Statement:
+  *
+  * This software/firmware and related documentation ("MediaTek Software") are
+@@ -171,6 +174,9 @@ public:
      static const char KEY_SUPPORTED_ZSD_MODE[];
      static const char KEY_AWB2PASS[];
      static const char KEY_AF_LAMP_MODE [];
@@ -24,7 +36,7 @@ index 9072f26..42f0a3f 100644
  
      static const char KEY_STEREO_3D_PREVIEW_SIZE[];
      static const char KEY_STEREO_3D_PICTURE_SIZE[];
-@@ -427,6 +430,7 @@ public:
+@@ -427,6 +433,7 @@ public:
  
      // KEY for c_shot indicator
      static const char KEY_CSHOT_INDICATOR[];
@@ -32,7 +44,7 @@ index 9072f26..42f0a3f 100644
  
      // KEY for [Engineer Mode] Add new camera paramters for new requirements
      static const char KEY_ENG_AE_ENABLE[];
-@@ -644,4 +648,4 @@ public:     ////    on/off => FIXME: should be replaced with TRUE[]
+@@ -644,4 +651,4 @@ public:     ////    on/off => FIXME: should be replaced with TRUE[]
  
  }; // namespace android
  
@@ -40,17 +52,18 @@ index 9072f26..42f0a3f 100644
 \ No newline at end of file
 +#endif
 diff --git a/include/hardware/audio.h b/include/hardware/audio.h
-index f0e4890..603b91f 100755
+index f0e4890..89b6d57 100755
 --- a/include/hardware/audio.h
 +++ b/include/hardware/audio.h
-@@ -1,5 +1,5 @@
+@@ -1,5 +1,6 @@
  /*
 - * Copyright (C) 2017 The Android Open Source Project
 + * Copyright (C) 2011 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
   *
   * Licensed under the Apache License, Version 2.0 (the "License");
   * you may not use this file except in compliance with the License.
-@@ -91,6 +91,17 @@ __BEGIN_DECLS
+@@ -91,6 +92,17 @@ __BEGIN_DECLS
  /* Bluetooth SCO wideband */
  #define AUDIO_PARAMETER_KEY_BT_SCO_WB "bt_wbs"
  
@@ -68,7 +81,7 @@ index f0e4890..603b91f 100755
  /**
   *  audio stream parameters
   */
-@@ -201,13 +212,24 @@ typedef enum {
+@@ -201,13 +213,24 @@ typedef enum {
                                     give time for gapless track switch */
  } audio_drain_type_t;
  
@@ -94,7 +107,7 @@ index f0e4890..603b91f 100755
  struct audio_stream_out {
      /**
       * Common methods of the audio stream out.  This *must* be the first member of audio_stream_out
-@@ -392,6 +414,13 @@ struct audio_stream_out {
+@@ -392,6 +415,13 @@ struct audio_stream_out {
       */
      int (*get_mmap_position)(const struct audio_stream_out *stream,
                               struct audio_mmap_position *position);
@@ -108,7 +121,7 @@ index f0e4890..603b91f 100755
  };
  typedef struct audio_stream_out audio_stream_out_t;
  
-@@ -501,6 +530,31 @@ struct audio_stream_in {
+@@ -501,6 +531,31 @@ struct audio_stream_in {
       */
      int (*get_mmap_position)(const struct audio_stream_in *stream,
                               struct audio_mmap_position *position);
@@ -140,7 +153,7 @@ index f0e4890..603b91f 100755
  };
  typedef struct audio_stream_in audio_stream_in_t;
  
-@@ -682,6 +736,25 @@ struct audio_hw_device {
+@@ -682,6 +737,25 @@ struct audio_hw_device {
      void (*close_input_stream)(struct audio_hw_device *dev,
                                 struct audio_stream_in *stream_in);
  
@@ -167,10 +180,15 @@ index f0e4890..603b91f 100755
      int (*dump)(const struct audio_hw_device *dev, int fd);
  
 diff --git a/phone-xxhdpi-2048-dalvik-heap.mk b/phone-xxhdpi-2048-dalvik-heap.mk
-index 9489593..324e883 100644
+index 9489593..a51964d 100644
 --- a/phone-xxhdpi-2048-dalvik-heap.mk
 +++ b/phone-xxhdpi-2048-dalvik-heap.mk
-@@ -18,7 +18,7 @@
+@@ -1,3 +1,4 @@
++# Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+ #
+ # Copyright (C) 2012 The Android Open Source Project
+ #
+@@ -18,7 +19,7 @@
  # 192m of RAM gives enough space for 5 8 megapixel camera bitmaps in RAM.
  
  PRODUCT_PROPERTY_OVERRIDES += \
@@ -180,10 +198,15 @@ index 9489593..324e883 100644
      dalvik.vm.heapsize=512m \
      dalvik.vm.heaptargetutilization=0.75 \
 diff --git a/prebuilt/SpectrumSuper/init.spectrum.rc b/prebuilt/SpectrumSuper/init.spectrum.rc
-index 25ced4f..5aa78a1 100644
+index 25ced4f..433433a 100644
 --- a/prebuilt/SpectrumSuper/init.spectrum.rc
 +++ b/prebuilt/SpectrumSuper/init.spectrum.rc
-@@ -20,8 +20,8 @@ on property:init.svc.bootanim=running
+@@ -1,3 +1,4 @@
++# Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+ ### SPECTRUM KERNEL MANAGER ###
+ # Ramdisk file for profile based kernel management
+ # Implimentation inspired by Franco's fku profiles
+@@ -20,8 +21,8 @@ on property:init.svc.bootanim=running
      
  ### Initialization ###
  on property:sys.boot_completed=1
@@ -194,7 +217,7 @@ index 25ced4f..5aa78a1 100644
  # Enable Spectrum support
      setprop spectrum.support 1
  # Add kernel name
-@@ -169,11 +169,11 @@ on property:persist.spectrum.profile=3
+@@ -169,11 +170,11 @@ on property:persist.spectrum.profile=3
      # Configure governor settings for cluster
      write /sys/devices/system/cpu/cpufreq/interactive/above_hispeed_delay 20000
      write /sys/devices/system/cpu/cpufreq/interactive/boost 0
@@ -212,10 +235,16 @@ index 25ced4f..5aa78a1 100644
      write /sys/devices/system/cpu/cpufreq/interactive/timer_slack 80000
  
 diff --git a/prebuilt/SpectrumSuper/init.spectrum.sh b/prebuilt/SpectrumSuper/init.spectrum.sh
-index 9634e3e..1933568 100644
+index 9634e3e..4ebfa1e 100644
 --- a/prebuilt/SpectrumSuper/init.spectrum.sh
 +++ b/prebuilt/SpectrumSuper/init.spectrum.sh
-@@ -11,3 +11,75 @@ else
+@@ -1,4 +1,5 @@
+ #!/system/bin/sh
++# Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+ # SPECTRUM KERNEL MANAGER
+ # Profile initialization script by ibilux
+ 
+@@ -11,3 +12,75 @@ else
      # Apply profile
      setprop persist.spectrum.profile $SpectrumProfile
  fi
@@ -292,10 +321,15 @@ index 9634e3e..1933568 100644
 +    settings put global wifi_networks_available_notification_on 0 2>/dev/null
 +fi
 diff --git a/props.mk b/props.mk
-index c299f04..2bf971f 100644
+index c299f04..3712ceb 100644
 --- a/props.mk
 +++ b/props.mk
-@@ -38,3 +38,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
+@@ -1,3 +1,4 @@
++# Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+ # ADB
+ ifneq ($(TARGET_BUILD_VARIANT),user)
+ PRODUCT_PROPERTY_OVERRIDES += persist.sys.usb.config=adb \
+@@ -38,3 +39,13 @@ PRODUCT_PROPERTY_OVERRIDES += \
      ro.mtk_world_phone=1 \
      ro.telephony.default_network=9 \
      ro.telephony.sim.count=2

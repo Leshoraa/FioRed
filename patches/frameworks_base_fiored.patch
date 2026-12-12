@@ -1,8 +1,15 @@
 diff --git a/core/java/android/app/Notification.java b/core/java/android/app/Notification.java
-index cf491905..0142b6d0 100644
+index cf491905..cc567510 100644
 --- a/core/java/android/app/Notification.java
 +++ b/core/java/android/app/Notification.java
-@@ -3321,7 +3321,10 @@ public class Notification implements Parcelable
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2007 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -3321,7 +3322,10 @@ public class Notification implements Parcelable
              Resources res = mContext.getResources();
              mTintActionButtons = res.getBoolean(R.bool.config_tintNotificationActionButtons);
  
@@ -15,10 +22,17 @@ index cf491905..0142b6d0 100644
                  mInNightMode = (currentConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK)
                          == Configuration.UI_MODE_NIGHT_YES;
 diff --git a/core/java/com/android/internal/util/NotificationColorUtil.java b/core/java/com/android/internal/util/NotificationColorUtil.java
-index 318bccf6..690d882d 100644
+index 318bccf6..927ed619 100644
 --- a/core/java/com/android/internal/util/NotificationColorUtil.java
 +++ b/core/java/com/android/internal/util/NotificationColorUtil.java
-@@ -489,7 +489,8 @@ public class NotificationColorUtil {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2014 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -489,7 +490,8 @@ public class NotificationColorUtil {
          final int resolvedColor = resolveColor(context, notificationColor);
  
          int color = resolvedColor;
@@ -29,10 +43,17 @@ index 318bccf6..690d882d 100644
          if (color != resolvedColor) {
              if (DEBUG){
 diff --git a/core/jni/android/graphics/Bitmap.cpp b/core/jni/android/graphics/Bitmap.cpp
-index 5a74a247..f6c7ac54 100755
+index 5a74a247..83ace12f 100755
 --- a/core/jni/android/graphics/Bitmap.cpp
 +++ b/core/jni/android/graphics/Bitmap.cpp
-@@ -791,13 +791,13 @@ static jobject Bitmap_copy(JNIEnv* env, jobject, jlong srcHandle,
+@@ -1,3 +1,6 @@
++/*
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
++ */
+ #define LOG_TAG "Bitmap"
+ #include "Bitmap.h"
+ 
+@@ -791,13 +794,13 @@ static jobject Bitmap_copy(JNIEnv* env, jobject, jlong srcHandle,
                             jint dstConfigHandle, jboolean isMutable) {
      SkBitmap src;
      reinterpret_cast<BitmapWrapper*>(srcHandle)->getSkBitmap(&src);
@@ -49,10 +70,17 @@ index 5a74a247..f6c7ac54 100755
      SkColorType dstCT = GraphicsJNI::legacyBitmapConfigToColorType(dstConfigHandle);
      SkBitmap result;
 diff --git a/core/jni/android/graphics/BitmapFactory.cpp b/core/jni/android/graphics/BitmapFactory.cpp
-index 685fcaf1..8c500794 100644
+index 685fcaf1..05a239f4 100644
 --- a/core/jni/android/graphics/BitmapFactory.cpp
 +++ b/core/jni/android/graphics/BitmapFactory.cpp
-@@ -317,6 +317,41 @@ static jobject doDecode(JNIEnv* env, std::unique_ptr<SkStreamRewindable> stream,
+@@ -1,3 +1,6 @@
++/*
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
++ */
+ #define LOG_TAG "BitmapFactory"
+ 
+ #include "BitmapFactory.h"
+@@ -317,6 +320,41 @@ static jobject doDecode(JNIEnv* env, std::unique_ptr<SkStreamRewindable> stream,
          scaledHeight = static_cast<int>(scaledHeight * scale + 0.5f);
      }
  
@@ -95,10 +123,17 @@ index 685fcaf1..8c500794 100644
      unsigned int existingBufferSize = 0;
      if (javaBitmap != NULL) {
 diff --git a/core/jni/fd_utils.cpp b/core/jni/fd_utils.cpp
-index 4ff1cacd..580ac2de 100644
+index 4ff1cacd..b83b888d 100644
 --- a/core/jni/fd_utils.cpp
 +++ b/core/jni/fd_utils.cpp
-@@ -43,6 +43,7 @@ static const char* kPathWhitelist[] = {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2016 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -43,6 +44,7 @@ static const char* kPathWhitelist[] = {
    "/dev/urandom",
    "/dev/ion",
    "/dev/dri/renderD129", // Fixes b/31172436
@@ -107,10 +142,16 @@ index 4ff1cacd..580ac2de 100644
  
  static const char kFdPath[] = "/proc/self/fd";
 diff --git a/core/res/AndroidManifest.xml b/core/res/AndroidManifest.xml
-index d23501a8..b35788b0 100644
+index d23501a8..44441e1a 100644
 --- a/core/res/AndroidManifest.xml
 +++ b/core/res/AndroidManifest.xml
-@@ -2362,6 +2362,13 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /* //device/apps/common/AndroidManifest.xml
+ **
+@@ -2362,6 +2363,13 @@
          android:description="@string/permdesc_getPackageSize"
          android:protectionLevel="normal" />
  
@@ -125,10 +166,16 @@ index d23501a8..b35788b0 100644
           {@link android.content.pm.PackageManager#addPackageToPreferred}
           for details. -->
 diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
-index bd84a6d7..977ae5cf 100644
+index bd84a6d7..52510e79 100644
 --- a/core/res/res/values/config.xml
 +++ b/core/res/res/values/config.xml
-@@ -1716,6 +1716,8 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /*
+ ** Copyright 2009, The Android Open Source Project
+@@ -1716,6 +1717,8 @@
      <string-array name="config_locationProviderPackageNames" translatable="false">
          <!-- The standard AOSP fused location provider -->
          <item>com.android.location.fused</item>
@@ -138,10 +185,16 @@ index bd84a6d7..977ae5cf 100644
  
      <!-- This string array can be overriden to enable test location providers initially. -->
 diff --git a/core/res/res/values/strings.xml b/core/res/res/values/strings.xml
-index 29af7d71..d72679f2 100644
+index 29af7d71..4da8955b 100644
 --- a/core/res/res/values/strings.xml
 +++ b/core/res/res/values/strings.xml
-@@ -785,6 +785,11 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /* //device/apps/common/assets/res/any/strings.xml
+ **
+@@ -785,6 +786,11 @@
  
      <!--  Permissions -->
  
@@ -154,10 +207,17 @@ index 29af7d71..d72679f2 100644
      <string name="permlab_statusBar">disable or modify status bar</string>
      <!-- Description of an application permission, listed so the user can choose whether they want to allow the application to do this. -->
 diff --git a/graphics/java/android/graphics/Bitmap.java b/graphics/java/android/graphics/Bitmap.java
-index 95a0c569..58f3f009 100644
+index 95a0c569..a3f7cb3c 100644
 --- a/graphics/java/android/graphics/Bitmap.java
 +++ b/graphics/java/android/graphics/Bitmap.java
-@@ -655,9 +655,9 @@ public final class Bitmap implements Parcelable {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2006 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -655,9 +656,9 @@ public final class Bitmap implements Parcelable {
       */
      public Bitmap copy(Config config, boolean isMutable) {
          checkRecycled("Can't copy a recycled bitmap");
@@ -170,10 +230,17 @@ index 95a0c569..58f3f009 100644
          Bitmap b = nativeCopy(mNativePtr, config.nativeInt, isMutable);
          if (b != null) {
 diff --git a/libs/hwui/hwui/Bitmap.cpp b/libs/hwui/hwui/Bitmap.cpp
-index c6ef090c..226c7086 100644
+index c6ef090c..ee97965f 100644
 --- a/libs/hwui/hwui/Bitmap.cpp
 +++ b/libs/hwui/hwui/Bitmap.cpp
-@@ -140,8 +140,7 @@ sk_sp<Bitmap> Bitmap::createFrom(sp<GraphicBuffer> graphicBuffer) {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2015 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -140,8 +141,7 @@ sk_sp<Bitmap> Bitmap::createFrom(sp<GraphicBuffer> graphicBuffer) {
          return nullptr;
      }
      SkImageInfo info = SkImageInfo::Make(graphicBuffer->getWidth(), graphicBuffer->getHeight(),
@@ -184,10 +251,17 @@ index c6ef090c..226c7086 100644
  }
  
 diff --git a/libs/hwui/renderthread/OpenGLPipeline.cpp b/libs/hwui/renderthread/OpenGLPipeline.cpp
-index f96001eb..ca64a1f3 100644
+index f96001eb..103d5ac8 100644
 --- a/libs/hwui/renderthread/OpenGLPipeline.cpp
 +++ b/libs/hwui/renderthread/OpenGLPipeline.cpp
-@@ -385,6 +385,8 @@ static bool uploadBitmapToGraphicBuffer(uirenderer::Caches& caches, SkBitmap& bi
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2016 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -385,6 +386,8 @@ static bool uploadBitmapToGraphicBuffer(uirenderer::Caches& caches, SkBitmap& bi
  // TODO: handle SRGB sanely
  static PixelFormat internalFormatToPixelFormat(GLint internalFormat) {
      switch (internalFormat) {
@@ -196,7 +270,7 @@ index f96001eb..ca64a1f3 100644
          case GL_LUMINANCE:
              return PIXEL_FORMAT_RGBA_8888;
          case GL_SRGB8_ALPHA8:
-@@ -407,8 +409,8 @@ sk_sp<Bitmap> OpenGLPipeline::allocateHardwareBitmap(RenderThread& renderThread,
+@@ -407,8 +410,8 @@ sk_sp<Bitmap> OpenGLPipeline::allocateHardwareBitmap(RenderThread& renderThread,
      uirenderer::Caches& caches = uirenderer::Caches::getInstance();
  
      const SkImageInfo& info = skBitmap.info();
@@ -208,10 +282,16 @@ index f96001eb..ca64a1f3 100644
      }
  
 diff --git a/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml b/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml
-index ba05ccf5..a3ad9e17 100644
+index ba05ccf5..25e90fb6 100644
 --- a/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml
 +++ b/packages/SystemUI/res-keyguard/layout/keyguard_status_view.xml
-@@ -62,9 +62,14 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ **
+ ** Copyright 2009, The Android Open Source Project
+@@ -62,9 +63,14 @@
                  android:layout_gravity="center_horizontal"
                  android:layout_centerHorizontal="true"
                  android:layout_alignParentTop="true"
@@ -229,7 +309,7 @@ index ba05ccf5..a3ad9e17 100644
                  style="@style/widget_big_thin"
                  android:format12Hour="@string/keyguard_widget_12_hours_format"
                  android:format24Hour="@string/keyguard_widget_24_hours_format" />
-@@ -73,7 +78,8 @@
+@@ -73,7 +79,8 @@
                  android:layout_width="@dimen/widget_separator_width"
                  android:layout_height="@dimen/widget_separator_thickness"
                  android:layout_below="@id/clock_view"
@@ -240,10 +320,16 @@ index ba05ccf5..a3ad9e17 100644
  
              <include layout="@layout/keyguard_status_area"
 diff --git a/packages/SystemUI/res-keyguard/values/strings.xml b/packages/SystemUI/res-keyguard/values/strings.xml
-index 93c72211..72b767f7 100644
+index 93c72211..bf8d35df 100644
 --- a/packages/SystemUI/res-keyguard/values/strings.xml
 +++ b/packages/SystemUI/res-keyguard/values/strings.xml
-@@ -114,9 +114,9 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /* //device/apps/common/assets/res/any/strings.xml
+ **
+@@ -114,9 +115,9 @@
      <string name="keyguard_sim_unlock_progress_dialog_message">Unlocking SIM card\u2026</string>
  
      <!-- Time format strings for fall-back clock widget -->
@@ -256,10 +342,16 @@ index 93c72211..72b767f7 100644
           to represent a ":". -->
      <string name="keyguard_fancy_colon" translatable="false"></string>
 diff --git a/packages/SystemUI/res/color/segmented_button_text_selector.xml b/packages/SystemUI/res/color/segmented_button_text_selector.xml
-index d4f01816..ffa098a6 100644
+index d4f01816..6be274dc 100644
 --- a/packages/SystemUI/res/color/segmented_button_text_selector.xml
 +++ b/packages/SystemUI/res/color/segmented_button_text_selector.xml
-@@ -16,6 +16,6 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2014 The Android Open Source Project
+ 
+@@ -16,6 +17,6 @@
  -->
  
  <selector xmlns:android="http://schemas.android.com/apk/res/android">
@@ -269,10 +361,16 @@ index d4f01816..ffa098a6 100644
 +    <item android:color="@color/qs_tile_label_secondary_inactive"/>
  </selector>
 diff --git a/packages/SystemUI/res/drawable/brightness_mirror_background.xml b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
-index 43c9b73a..258f8492 100644
+index 43c9b73a..99db4b91 100644
 --- a/packages/SystemUI/res/drawable/brightness_mirror_background.xml
 +++ b/packages/SystemUI/res/drawable/brightness_mirror_background.xml
-@@ -15,6 +15,6 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+   ~ Copyright (C) 2014 The Android Open Source Project
+   ~
+@@ -15,6 +16,6 @@
    ~ limitations under the License
    -->
  <shape xmlns:android="http://schemas.android.com/apk/res/android">
@@ -282,11 +380,12 @@ index 43c9b73a..258f8492 100644
  </shape>
 diff --git a/packages/SystemUI/res/drawable/brightness_pill_cap.xml b/packages/SystemUI/res/drawable/brightness_pill_cap.xml
 new file mode 100644
-index 00000000..0f1228c8
+index 00000000..3eef6fc3
 --- /dev/null
 +++ b/packages/SystemUI/res/drawable/brightness_pill_cap.xml
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,20 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
 +<!-- Copyright (C) 2018 The Android Open Source Project
 +
 +     Licensed under the Apache License, Version 2.0 (the "License");
@@ -306,10 +405,16 @@ index 00000000..0f1228c8
 +    <solid android:color="@color/qs_brightness_fill" />
 +</shape>
 diff --git a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
-index 45d8dc10..846ad8df 100644
+index 45d8dc10..a50ac510 100644
 --- a/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
 +++ b/packages/SystemUI/res/drawable/brightness_progress_drawable.xml
-@@ -16,21 +16,17 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2018 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -16,21 +17,17 @@
  <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
      <item android:id="@android:id/background"
            android:gravity="center_vertical|fill_horizontal">
@@ -337,11 +442,12 @@ index 45d8dc10..846ad8df 100644
      </item>
 diff --git a/packages/SystemUI/res/drawable/brightness_track_rail.xml b/packages/SystemUI/res/drawable/brightness_track_rail.xml
 new file mode 100644
-index 00000000..4ab88986
+index 00000000..be773e0c
 --- /dev/null
 +++ b/packages/SystemUI/res/drawable/brightness_track_rail.xml
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,21 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
 +<!-- Copyright (C) 2018 The Android Open Source Project
 +
 +     Licensed under the Apache License, Version 2.0 (the "License");
@@ -362,15 +468,16 @@ index 00000000..4ab88986
 +    <corners android:radius="@dimen/seek_bar_track_corner_radius" />
 +</shape>
 diff --git a/packages/SystemUI/res/drawable/ic_brightness_thumb.xml b/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
-index 6f3da752..8ebd0fc6 100644
+index 6f3da752..7006a472 100644
 --- a/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
 +++ b/packages/SystemUI/res/drawable/ic_brightness_thumb.xml
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
  <!--
  Copyright (C) 2017 The Android Open Source Project
  
-@@ -14,16 +15,22 @@ Copyright (C) 2017 The Android Open Source Project
+@@ -14,16 +16,22 @@ Copyright (C) 2017 The Android Open Source Project
      limitations under the License.
  -->
  <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -403,10 +510,16 @@ index 6f3da752..8ebd0fc6 100644
 +    </group>
  </vector>
 diff --git a/packages/SystemUI/res/drawable/ic_qs_brightness_auto_off.xml b/packages/SystemUI/res/drawable/ic_qs_brightness_auto_off.xml
-index 5c8ce939..49114789 100644
+index 5c8ce939..4892b30e 100644
 --- a/packages/SystemUI/res/drawable/ic_qs_brightness_auto_off.xml
 +++ b/packages/SystemUI/res/drawable/ic_qs_brightness_auto_off.xml
-@@ -20,9 +20,9 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+     Copyright (C) 2017-2018 The LineageOS Project
+ 
+@@ -20,9 +21,9 @@
      android:viewportHeight="24"
      android:viewportWidth="24">
      <path
@@ -419,10 +532,16 @@ index 5c8ce939..49114789 100644
          android:pathData="M20,8.69 V4h-4.69L12,0.69L8.69,4H4v4.69L0.69,12L4,15.31V20h4.69L12,23.31L15.31,20H20v-4.69L23.31,12L20,8.69z M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z M12,7c-2.76,0 -5,2.24 -5,5s2.24,5 5,5s5,-2.24 5,-5S14.76,7 12,7z" />
  </vector>
 diff --git a/packages/SystemUI/res/drawable/ic_qs_brightness_auto_on.xml b/packages/SystemUI/res/drawable/ic_qs_brightness_auto_on.xml
-index 21605f86..addde050 100644
+index 21605f86..02d12254 100644
 --- a/packages/SystemUI/res/drawable/ic_qs_brightness_auto_on.xml
 +++ b/packages/SystemUI/res/drawable/ic_qs_brightness_auto_on.xml
-@@ -20,12 +20,12 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+     Copyright (C) 2017-2018 The LineageOS Project
+ 
+@@ -20,12 +21,12 @@
      android:viewportHeight="24"
      android:viewportWidth="24">
      <path
@@ -439,15 +558,16 @@ index 21605f86..addde050 100644
          android:pathData="M20,8.69 V4h-4.69L12,0.69L8.69,4H4v4.69L0.69,12L4,15.31V20h4.69L12,23.31L15.31,20H20v-4.69L23.31,12L20,8.69z M18,14.48V18h-3.52L12,20.48L9.52,18H6v-3.52L3.52,12L6,9.52V6h3.52L12,3.52L14.48,6H18v3.52L20.48,12L18,14.48z" />
  </vector>
 diff --git a/packages/SystemUI/res/drawable/ic_qs_circle.xml b/packages/SystemUI/res/drawable/ic_qs_circle.xml
-index 990cec6d..81f72b3a 100644
+index 990cec6d..9e7be707 100644
 --- a/packages/SystemUI/res/drawable/ic_qs_circle.xml
 +++ b/packages/SystemUI/res/drawable/ic_qs_circle.xml
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,5 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
  <!--
      Copyright (C) 2015 The Android Open Source Project
  
-@@ -13,17 +14,9 @@
+@@ -13,17 +15,9 @@
      See the License for the specific language governing permissions and
      limitations under the License.
  -->
@@ -472,10 +592,16 @@ index 990cec6d..81f72b3a 100644
 +    <corners android:radius="14dp" />
 +</shape>
 diff --git a/packages/SystemUI/res/drawable/notification_material_bg.xml b/packages/SystemUI/res/drawable/notification_material_bg.xml
-index ae456631..aee46278 100644
+index ae456631..3ef12af5 100644
 --- a/packages/SystemUI/res/drawable/notification_material_bg.xml
 +++ b/packages/SystemUI/res/drawable/notification_material_bg.xml
-@@ -20,6 +20,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+   ~ Copyright (C) 2014 The Android Open Source Project
+   ~
+@@ -20,6 +21,7 @@
      <item>
          <shape>
              <solid android:color="@color/notification_material_background_color" />
@@ -485,10 +611,16 @@ index ae456631..aee46278 100644
  </ripple>
 \ No newline at end of file
 diff --git a/packages/SystemUI/res/drawable/notification_material_bg_dim.xml b/packages/SystemUI/res/drawable/notification_material_bg_dim.xml
-index b6a8b70b..bcaf57a3 100644
+index b6a8b70b..4e7b7fd3 100644
 --- a/packages/SystemUI/res/drawable/notification_material_bg_dim.xml
 +++ b/packages/SystemUI/res/drawable/notification_material_bg_dim.xml
-@@ -18,6 +18,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+   ~ Copyright (C) 2014 The Android Open Source Project
+   ~
+@@ -18,6 +19,7 @@
      <item>
          <shape>
              <solid android:color="@color/notification_material_background_dimmed_color" />
@@ -497,10 +629,16 @@ index b6a8b70b..bcaf57a3 100644
      </item>
  </ripple>
 diff --git a/packages/SystemUI/res/drawable/qs_background_primary.xml b/packages/SystemUI/res/drawable/qs_background_primary.xml
-index dd74cadd..95b1d9e2 100644
+index dd74cadd..70fa7e2b 100644
 --- a/packages/SystemUI/res/drawable/qs_background_primary.xml
 +++ b/packages/SystemUI/res/drawable/qs_background_primary.xml
-@@ -15,7 +15,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2014 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,7 +16,7 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -511,10 +649,16 @@ index dd74cadd..95b1d9e2 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml b/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml
-index abe14296..95b1d9e2 100644
+index abe14296..70fa7e2b 100644
 --- a/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml
 +++ b/packages/SystemUI/res/drawable/qs_customizer_background_primary.xml
-@@ -15,7 +15,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2014 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,7 +16,7 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -525,10 +669,16 @@ index abe14296..95b1d9e2 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml b/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml
-index ed8f61a9..3a70a1b7 100644
+index ed8f61a9..f057e41e 100644
 --- a/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml
 +++ b/packages/SystemUI/res/drawable/qs_customizer_background_transition.xml
-@@ -15,7 +15,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2018 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,7 +16,7 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -539,10 +689,16 @@ index ed8f61a9..3a70a1b7 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml b/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml
-index 557cae15..71bdd641 100644
+index 557cae15..11581abb 100644
 --- a/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml
 +++ b/packages/SystemUI/res/drawable/qs_customizer_toolbar.xml
-@@ -15,9 +15,9 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2014 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,9 +16,9 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -556,10 +712,16 @@ index 557cae15..71bdd641 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/qs_detail_background_primary.xml b/packages/SystemUI/res/drawable/qs_detail_background_primary.xml
-index abe14296..95b1d9e2 100644
+index abe14296..70fa7e2b 100644
 --- a/packages/SystemUI/res/drawable/qs_detail_background_primary.xml
 +++ b/packages/SystemUI/res/drawable/qs_detail_background_primary.xml
-@@ -15,7 +15,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2014 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,7 +16,7 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -570,10 +732,16 @@ index abe14296..95b1d9e2 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/qs_detail_background_transition.xml b/packages/SystemUI/res/drawable/qs_detail_background_transition.xml
-index ed8f61a9..3a70a1b7 100644
+index ed8f61a9..f057e41e 100644
 --- a/packages/SystemUI/res/drawable/qs_detail_background_transition.xml
 +++ b/packages/SystemUI/res/drawable/qs_detail_background_transition.xml
-@@ -15,7 +15,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2018 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,7 +16,7 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -584,10 +752,16 @@ index ed8f61a9..3a70a1b7 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/qs_detail_toolbar.xml b/packages/SystemUI/res/drawable/qs_detail_toolbar.xml
-index 557cae15..71bdd641 100644
+index 557cae15..11581abb 100644
 --- a/packages/SystemUI/res/drawable/qs_detail_toolbar.xml
 +++ b/packages/SystemUI/res/drawable/qs_detail_toolbar.xml
-@@ -15,9 +15,9 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2014 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -15,9 +16,9 @@
  -->
  <inset xmlns:android="http://schemas.android.com/apk/res/android">
      <shape>
@@ -601,11 +775,12 @@ index 557cae15..71bdd641 100644
      </shape>
  </inset>
 diff --git a/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml b/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml
-index 622226f2..39be9a46 100644
+index 622226f2..cdbc82e5 100644
 --- a/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml
 +++ b/packages/SystemUI/res/drawable/rounded_bg_bottom_background.xml
-@@ -1,11 +1,11 @@
+@@ -1,11 +1,12 @@
  <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
  <shape xmlns:android="http://schemas.android.com/apk/res/android"
         android:shape="rectangle">
 -    <solid android:color="?android:attr/panelColorBackground" />
@@ -620,11 +795,12 @@ index 622226f2..39be9a46 100644
          />
  </shape>
 diff --git a/packages/SystemUI/res/drawable/rounded_bg_full.xml b/packages/SystemUI/res/drawable/rounded_bg_full.xml
-index 03f18bb5..6f591413 100644
+index 03f18bb5..372798c2 100644
 --- a/packages/SystemUI/res/drawable/rounded_bg_full.xml
 +++ b/packages/SystemUI/res/drawable/rounded_bg_full.xml
-@@ -1,11 +1,11 @@
+@@ -1,11 +1,12 @@
  <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
  <shape xmlns:android="http://schemas.android.com/apk/res/android"
         android:shape="rectangle">
 -    <solid android:color="?android:attr/colorBackgroundFloating" />
@@ -641,10 +817,16 @@ index 03f18bb5..6f591413 100644
          />
  </shape>
 diff --git a/packages/SystemUI/res/drawable/rounded_ripple.xml b/packages/SystemUI/res/drawable/rounded_ripple.xml
-index d9ed8233..b60e6a90 100644
+index d9ed8233..16a2dcfc 100644
 --- a/packages/SystemUI/res/drawable/rounded_ripple.xml
 +++ b/packages/SystemUI/res/drawable/rounded_ripple.xml
-@@ -14,17 +14,17 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2018 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -14,17 +15,17 @@
       limitations under the License.
  -->
  <ripple xmlns:android="http://schemas.android.com/apk/res/android"
@@ -668,10 +850,15 @@ index d9ed8233..b60e6a90 100644
  </ripple>
 \ No newline at end of file
 diff --git a/packages/SystemUI/res/drawable/segmented_buttons_background.xml b/packages/SystemUI/res/drawable/segmented_buttons_background.xml
-index 755c917c..d05339d4 100644
+index 755c917c..4a6396c7 100644
 --- a/packages/SystemUI/res/drawable/segmented_buttons_background.xml
 +++ b/packages/SystemUI/res/drawable/segmented_buttons_background.xml
-@@ -15,8 +15,8 @@
+@@ -1,3 +1,4 @@
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2015 The Android Open Source Project
+ 
+@@ -15,8 +16,8 @@
  -->
  <shape xmlns:android="http://schemas.android.com/apk/res/android" >
  
@@ -684,11 +871,12 @@ index 755c917c..d05339d4 100644
  </shape>
 diff --git a/packages/SystemUI/res/drawable/volume_slider_dots.xml b/packages/SystemUI/res/drawable/volume_slider_dots.xml
 new file mode 100644
-index 00000000..8369e5f0
+index 00000000..789d08fc
 --- /dev/null
 +++ b/packages/SystemUI/res/drawable/volume_slider_dots.xml
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,25 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
 +<!-- Copyright (C) 2018 The Android Open Source Project
 +
 +     Licensed under the Apache License, Version 2.0 (the "License");
@@ -714,11 +902,12 @@ index 00000000..8369e5f0
 +</vector>
 diff --git a/packages/SystemUI/res/drawable/volume_slider_progress.xml b/packages/SystemUI/res/drawable/volume_slider_progress.xml
 new file mode 100644
-index 00000000..c7d2af9b
+index 00000000..496f21eb
 --- /dev/null
 +++ b/packages/SystemUI/res/drawable/volume_slider_progress.xml
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,31 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
 +<!-- Copyright (C) 2018 The Android Open Source Project
 +
 +     Licensed under the Apache License, Version 2.0 (the "License");
@@ -750,11 +939,12 @@ index 00000000..c7d2af9b
 +</layer-list>
 diff --git a/packages/SystemUI/res/drawable/volume_slider_thumb.xml b/packages/SystemUI/res/drawable/volume_slider_thumb.xml
 new file mode 100644
-index 00000000..94477947
+index 00000000..a3db03c1
 --- /dev/null
 +++ b/packages/SystemUI/res/drawable/volume_slider_thumb.xml
-@@ -0,0 +1,20 @@
+@@ -0,0 +1,21 @@
 +<?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
 +<!-- Copyright (C) 2018 The Android Open Source Project
 +
 +     Licensed under the Apache License, Version 2.0 (the "License");
@@ -775,10 +965,15 @@ index 00000000..94477947
 +    <solid android:color="@android:color/transparent" />
 +</shape>
 diff --git a/packages/SystemUI/res/drawable/zen_introduction_message_background.xml b/packages/SystemUI/res/drawable/zen_introduction_message_background.xml
-index e5b41a3f..f150a6b7 100644
+index e5b41a3f..4f052e93 100644
 --- a/packages/SystemUI/res/drawable/zen_introduction_message_background.xml
 +++ b/packages/SystemUI/res/drawable/zen_introduction_message_background.xml
-@@ -15,8 +15,8 @@
+@@ -1,3 +1,4 @@
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2015 The Android Open Source Project
+ 
+@@ -15,8 +16,8 @@
  -->
  <shape xmlns:android="http://schemas.android.com/apk/res/android" >
  
@@ -791,10 +986,16 @@ index e5b41a3f..f150a6b7 100644
  </shape>
 \ No newline at end of file
 diff --git a/packages/SystemUI/res/layout/global_actions_item.xml b/packages/SystemUI/res/layout/global_actions_item.xml
-index 66a4b737..42bd225f 100644
+index 66a4b737..599b5267 100644
 --- a/packages/SystemUI/res/layout/global_actions_item.xml
 +++ b/packages/SystemUI/res/layout/global_actions_item.xml
-@@ -18,33 +18,36 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2008 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -18,33 +19,36 @@
       work around this for now with LinearLayouts. -->
  <LinearLayout
      xmlns:android="http://schemas.android.com/apk/res/android"
@@ -849,7 +1050,7 @@ index 66a4b737..42bd225f 100644
          android:textAppearance="?android:attr/textAppearanceSmall"
          />
  
-@@ -52,9 +55,10 @@
+@@ -52,9 +56,10 @@
          android:id="@*android:id/status"
          android:layout_width="wrap_content"
          android:layout_height="wrap_content"
@@ -864,10 +1065,16 @@ index 66a4b737..42bd225f 100644
          />
  </LinearLayout>
 diff --git a/packages/SystemUI/res/layout/global_actions_wrapped.xml b/packages/SystemUI/res/layout/global_actions_wrapped.xml
-index eb15460a..d1607d7a 100644
+index eb15460a..bb230bd5 100644
 --- a/packages/SystemUI/res/layout/global_actions_wrapped.xml
 +++ b/packages/SystemUI/res/layout/global_actions_wrapped.xml
-@@ -14,12 +14,14 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <com.android.systemui.HardwareUiLayout
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+@@ -14,12 +15,14 @@
      <!-- Global actions is right-aligned to be physically near power button -->
      <LinearLayout
          android:id="@android:id/list"
@@ -885,10 +1092,16 @@ index eb15460a..d1607d7a 100644
  
      <!-- For separated button-->
 diff --git a/packages/SystemUI/res/layout/qs_customize_divider.xml b/packages/SystemUI/res/layout/qs_customize_divider.xml
-index 51febc78..20abb5f3 100644
+index 51febc78..9e129319 100644
 --- a/packages/SystemUI/res/layout/qs_customize_divider.xml
 +++ b/packages/SystemUI/res/layout/qs_customize_divider.xml
-@@ -24,5 +24,5 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2016 The Android Open Source Project
+ 
+@@ -24,5 +25,5 @@
      android:paddingTop="20dp"
      android:paddingBottom="13dp"
      android:textAppearance="@android:style/TextAppearance.Material.Body2"
@@ -896,10 +1109,16 @@ index 51febc78..20abb5f3 100644
 +    android:textColor="@color/qs_tile_label_secondary_inactive"
      android:text="@string/drag_to_add_tiles" />
 diff --git a/packages/SystemUI/res/layout/qs_customize_panel_content.xml b/packages/SystemUI/res/layout/qs_customize_panel_content.xml
-index 9082f926..ff196e4f 100644
+index 9082f926..e48a7e16 100644
 --- a/packages/SystemUI/res/layout/qs_customize_panel_content.xml
 +++ b/packages/SystemUI/res/layout/qs_customize_panel_content.xml
-@@ -44,10 +44,10 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2016 The Android Open Source Project
+ 
+@@ -44,10 +45,10 @@
              android:layout_width="match_parent"
              android:layout_height="0dp"
              android:layout_weight="1"
@@ -913,10 +1132,16 @@ index 9082f926..ff196e4f 100644
              android:scrollIndicators="top"
              android:scrollbars="vertical"
 diff --git a/packages/SystemUI/res/layout/qs_customize_tile_frame.xml b/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
-index a2250b19..e169347c 100644
+index a2250b19..463aac6e 100644
 --- a/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
 +++ b/packages/SystemUI/res/layout/qs_customize_tile_frame.xml
-@@ -19,6 +19,8 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2016 The Android Open Source Project
+ 
+@@ -19,6 +20,8 @@
      xmlns:android="http://schemas.android.com/apk/res/android"
      android:layout_height="@dimen/qs_tile_height"
      android:layout_width="match_parent"
@@ -928,10 +1153,16 @@ index a2250b19..e169347c 100644
 +    android:layout_marginBottom="6dp"
      android:gravity="center" />
 diff --git a/packages/SystemUI/res/layout/qs_detail_buttons.xml b/packages/SystemUI/res/layout/qs_detail_buttons.xml
-index f5930469..a420e4ba 100644
+index f5930469..6e25709b 100644
 --- a/packages/SystemUI/res/layout/qs_detail_buttons.xml
 +++ b/packages/SystemUI/res/layout/qs_detail_buttons.xml
-@@ -27,6 +27,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2016 The Android Open Source Project
+ 
+@@ -27,6 +28,7 @@
          android:layout_width="wrap_content"
          android:layout_height="wrap_content"
          android:minHeight="48dp"
@@ -939,7 +1170,7 @@ index f5930469..a420e4ba 100644
          android:textAppearance="@style/TextAppearance.QS.DetailButton"
          android:focusable="true" />
  
-@@ -37,6 +38,7 @@
+@@ -37,6 +39,7 @@
          android:layout_height="wrap_content"
          android:minHeight="48dp"
          android:layout_marginStart="@dimen/notification_guts_button_horizontal_spacing"
@@ -948,10 +1179,16 @@ index f5930469..a420e4ba 100644
          android:focusable="true"/>
  
 diff --git a/packages/SystemUI/res/layout/qs_detail_header.xml b/packages/SystemUI/res/layout/qs_detail_header.xml
-index f3feda45..330ff0c9 100644
+index f3feda45..1400e60d 100644
 --- a/packages/SystemUI/res/layout/qs_detail_header.xml
 +++ b/packages/SystemUI/res/layout/qs_detail_header.xml
-@@ -38,6 +38,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2014 The Android Open Source Project
+ 
+@@ -38,6 +39,7 @@
              android:layout_height="wrap_content"
              android:layout_weight="1"
              android:textDirection="locale"
@@ -960,10 +1197,16 @@ index f3feda45..330ff0c9 100644
  
          <ImageView
 diff --git a/packages/SystemUI/res/layout/qs_detail_item.xml b/packages/SystemUI/res/layout/qs_detail_item.xml
-index ad091c2f..9a802b6d 100644
+index ad091c2f..7d21e81f 100644
 --- a/packages/SystemUI/res/layout/qs_detail_item.xml
 +++ b/packages/SystemUI/res/layout/qs_detail_item.xml
-@@ -45,6 +45,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2014 The Android Open Source Project
+ 
+@@ -45,6 +46,7 @@
              android:layout_height="wrap_content"
              android:textDirection="locale"
              android:ellipsize="end"
@@ -971,7 +1214,7 @@ index ad091c2f..9a802b6d 100644
              android:textAppearance="@style/TextAppearance.QS.DetailItemPrimary" />
  
          <TextView
-@@ -53,6 +54,7 @@
+@@ -53,6 +55,7 @@
              android:layout_height="wrap_content"
              android:textDirection="locale"
              android:layout_marginTop="2dp"
@@ -980,10 +1223,16 @@ index ad091c2f..9a802b6d 100644
      </LinearLayout>
  
 diff --git a/packages/SystemUI/res/layout/qs_footer_impl.xml b/packages/SystemUI/res/layout/qs_footer_impl.xml
-index f554150a..4587dcfd 100644
+index f554150a..cb3f710a 100644
 --- a/packages/SystemUI/res/layout/qs_footer_impl.xml
 +++ b/packages/SystemUI/res/layout/qs_footer_impl.xml
-@@ -33,6 +33,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ ** Copyright 2012, The Android Open Source Project
+ **
+@@ -33,6 +34,7 @@
          android:layout_width="match_parent"
          android:layout_height="1dp"
          android:layout_gravity="top"
@@ -991,7 +1240,7 @@ index f554150a..4587dcfd 100644
          android:background="?android:attr/dividerHorizontal"/>
  
      <LinearLayout
-@@ -63,7 +64,7 @@
+@@ -63,7 +65,7 @@
                  android:layout_marginEnd="32dp"
                  android:ellipsize="marquee"
                  android:textAppearance="@style/TextAppearance.QS.TileLabel"
@@ -1000,7 +1249,7 @@ index f554150a..4587dcfd 100644
                  android:textDirection="locale"
                  android:singleLine="true" />
  
-@@ -109,7 +110,7 @@
+@@ -109,7 +111,7 @@
                  android:focusable="true"
                  android:padding="15dp"
                  android:src="@drawable/ic_mode_edit"
@@ -1009,7 +1258,7 @@ index f554150a..4587dcfd 100644
  
              <com.android.systemui.statusbar.AlphaOptimizedFrameLayout
                  android:id="@+id/settings_button_container"
-@@ -127,7 +128,7 @@
+@@ -127,7 +129,7 @@
                      android:contentDescription="@string/accessibility_quick_settings_settings"
                      android:padding="15dp"
                      android:src="@drawable/ic_settings_16dp"
@@ -1019,10 +1268,16 @@ index f554150a..4587dcfd 100644
                  <com.android.systemui.statusbar.AlphaOptimizedImageView
                      android:id="@+id/tuner_icon"
 diff --git a/packages/SystemUI/res/layout/qs_panel.xml b/packages/SystemUI/res/layout/qs_panel.xml
-index 8c57ae8c..f2e3be5a 100644
+index 8c57ae8c..e7e66682 100644
 --- a/packages/SystemUI/res/layout/qs_panel.xml
 +++ b/packages/SystemUI/res/layout/qs_panel.xml
-@@ -26,7 +26,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2014 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -26,7 +27,7 @@
          android:id="@+id/quick_settings_background"
          android:layout_width="match_parent"
          android:layout_height="0dp"
@@ -1031,7 +1286,7 @@ index 8c57ae8c..f2e3be5a 100644
          android:background="@drawable/qs_background_primary" />
  
      <!-- Black part behind the status bar -->
-@@ -36,7 +36,7 @@
+@@ -36,7 +37,7 @@
          android:layout_height="@*android:dimen/quick_qs_offset_height"
          android:clipToPadding="false"
          android:clipChildren="false"
@@ -1040,7 +1295,7 @@ index 8c57ae8c..f2e3be5a 100644
  
      <!-- Gradient view behind QS -->
      <View
-@@ -46,7 +46,8 @@
+@@ -46,7 +47,8 @@
          android:layout_marginTop="@*android:dimen/quick_qs_offset_height"
          android:clipToPadding="false"
          android:clipChildren="false"
@@ -1051,10 +1306,16 @@ index 8c57ae8c..f2e3be5a 100644
  
      <com.android.systemui.qs.QSPanel
 diff --git a/packages/SystemUI/res/layout/qs_tile_label.xml b/packages/SystemUI/res/layout/qs_tile_label.xml
-index 980442c4..beb8394e 100644
+index 980442c4..553751d7 100644
 --- a/packages/SystemUI/res/layout/qs_tile_label.xml
 +++ b/packages/SystemUI/res/layout/qs_tile_label.xml
-@@ -16,24 +16,26 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+     Copyright (C) 2016 The Android Open Source Project
+ 
+@@ -16,24 +17,26 @@
  -->
  <com.android.systemui.qs.tileimpl.ButtonRelativeLayout
      xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1087,7 +1348,7 @@ index 980442c4..beb8394e 100644
              android:layout_height="0dp" />
  
          <TextView
-@@ -42,10 +44,12 @@
+@@ -42,10 +45,12 @@
              android:layout_height="wrap_content"
              android:clickable="false"
              android:padding="0dp"
@@ -1103,7 +1364,7 @@ index 980442c4..beb8394e 100644
  
          <ImageView android:id="@+id/restricted_padlock"
              android:layout_width="@dimen/qs_tile_text_size"
-@@ -74,13 +78,14 @@
+@@ -74,13 +79,14 @@
          android:layout_alignEnd="@id/label_group"
          android:layout_below="@id/label_group"
          android:clickable="false"
@@ -1122,10 +1383,16 @@ index 980442c4..beb8394e 100644
      <View
          android:id="@+id/underline"
 diff --git a/packages/SystemUI/res/layout/quick_qs_status_icons.xml b/packages/SystemUI/res/layout/quick_qs_status_icons.xml
-index 94189bb9..3f142ec1 100644
+index 94189bb9..75956132 100644
 --- a/packages/SystemUI/res/layout/quick_qs_status_icons.xml
 +++ b/packages/SystemUI/res/layout/quick_qs_status_icons.xml
-@@ -13,35 +13,20 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2017 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -13,35 +14,20 @@
       See the License for the specific language governing permissions and
       limitations under the License.
  -->
@@ -1170,10 +1437,16 @@ index 94189bb9..3f142ec1 100644
 -</LinearLayout>
 +</FrameLayout>
 diff --git a/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml b/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
-index 9d1b8153..95d3a235 100644
+index 9d1b8153..121e8f42 100644
 --- a/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
 +++ b/packages/SystemUI/res/layout/quick_settings_brightness_dialog.xml
-@@ -37,7 +37,8 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2012 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -37,7 +38,8 @@
          android:layout_width="wrap_content"
          android:layout_height="wrap_content"
          android:layout_gravity="center_vertical"
@@ -1184,10 +1457,16 @@ index 9d1b8153..95d3a235 100644
          android:contentDescription="@null"
          android:visibility="gone" />
 diff --git a/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml b/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
-index ed18dc72..910c4353 100644
+index ed18dc72..76e28b53 100644
 --- a/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
 +++ b/packages/SystemUI/res/layout/quick_status_bar_expanded_header.xml
-@@ -43,10 +43,10 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ ** Copyright 2012, The Android Open Source Project
+ **
+@@ -43,10 +44,10 @@
      <com.android.systemui.qs.QuickQSPanel
          android:id="@+id/quick_qs_panel"
          android:layout_width="match_parent"
@@ -1202,10 +1481,16 @@ index ed18dc72..910c4353 100644
          android:accessibilityTraversalBefore="@id/expand_indicator"
          android:clipChildren="false"
 diff --git a/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml b/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml
-index 680112c7..cf06a59b 100644
+index 680112c7..8b2aa3fa 100644
 --- a/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml
 +++ b/packages/SystemUI/res/layout/quick_status_bar_header_system_icons.xml
-@@ -14,7 +14,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ ** Copyright 2017, The Android Open Source Project
+ **
+@@ -14,7 +15,7 @@
  ** See the License for the specific language governing permissions and
  ** limitations under the License.
  -->
@@ -1214,7 +1499,7 @@ index 680112c7..cf06a59b 100644
      xmlns:android="http://schemas.android.com/apk/res/android"
      xmlns:systemui="http://schemas.android.com/apk/res-auto"
      android:id="@+id/quick_status_bar_system_icons"
-@@ -22,19 +22,26 @@
+@@ -22,19 +23,26 @@
      android:layout_height="@*android:dimen/quick_qs_offset_height"
      android:clipChildren="false"
      android:clipToPadding="false"
@@ -1247,7 +1532,7 @@ index 680112c7..cf06a59b 100644
          android:singleLine="true"
          android:textAppearance="@style/TextAppearance.StatusBar.Clock"
          systemui:showDark="false" />
-@@ -42,13 +49,12 @@
+@@ -42,13 +50,12 @@
      <android.widget.Space
          android:id="@+id/space"
          android:layout_width="0dp"
@@ -1265,10 +1550,15 @@ index 680112c7..cf06a59b 100644
 -</LinearLayout>
 +</FrameLayout>
 diff --git a/packages/SystemUI/res/layout/status_bar_notification_footer.xml b/packages/SystemUI/res/layout/status_bar_notification_footer.xml
-index 856d76f5..e90638f9 100644
+index 856d76f5..11ecc874 100644
 --- a/packages/SystemUI/res/layout/status_bar_notification_footer.xml
 +++ b/packages/SystemUI/res/layout/status_bar_notification_footer.xml
-@@ -39,11 +39,18 @@
+@@ -1,3 +1,4 @@
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+   ~ Copyright (C) 2014 The Android Open Source Project
+   ~
+@@ -39,11 +40,18 @@
              style="@android:style/Widget.Material.Button.Borderless"
              android:id="@+id/dismiss_text"
              android:layout_width="wrap_content"
@@ -1290,10 +1580,16 @@ index 856d76f5..e90638f9 100644
      </com.android.systemui.statusbar.AlphaOptimizedFrameLayout>
  </com.android.systemui.statusbar.FooterView>
 diff --git a/packages/SystemUI/res/layout/status_bar_toggle_slider.xml b/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
-index 942f3dd0..82e489ef 100644
+index 942f3dd0..08aa4e4f 100644
 --- a/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
 +++ b/packages/SystemUI/res/layout/status_bar_toggle_slider.xml
-@@ -28,19 +28,39 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+  * Copyright (C) 2010 The Android Open Source Project
+  *
+@@ -28,19 +29,39 @@
          android:background="@*android:drawable/switch_track_material"
          android:visibility="gone"
          />
@@ -1339,10 +1635,15 @@ index 942f3dd0..82e489ef 100644
          android:splitTrack="false"
          />
 diff --git a/packages/SystemUI/res/layout/volume_dialog.xml b/packages/SystemUI/res/layout/volume_dialog.xml
-index e9d02f89..7aacbaea 100644
+index e9d02f89..a4d812d7 100644
 --- a/packages/SystemUI/res/layout/volume_dialog.xml
 +++ b/packages/SystemUI/res/layout/volume_dialog.xml
-@@ -30,6 +30,7 @@
+@@ -1,3 +1,4 @@
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2015 The Android Open Source Project
+ 
+@@ -30,6 +31,7 @@
          android:paddingBottom="@dimen/volume_dialog_panel_transparent_padding"
          android:paddingLeft="@dimen/volume_dialog_panel_transparent_padding_horizontal"
          android:orientation="vertical"
@@ -1350,7 +1651,7 @@ index e9d02f89..7aacbaea 100644
          android:clipToPadding="false" >
  
          <FrameLayout
-@@ -46,7 +47,7 @@
+@@ -46,7 +48,7 @@
                  android:background="@drawable/rounded_ripple"
                  android:layout_width="match_parent"
                  android:layout_height="match_parent"
@@ -1359,7 +1660,7 @@ index e9d02f89..7aacbaea 100644
                  android:layout_gravity="center"
                  android:soundEffectsEnabled="false" />
  
-@@ -83,16 +84,17 @@
+@@ -83,16 +85,17 @@
                  android:background="@drawable/rounded_bg_bottom_background">
                  <com.android.systemui.statusbar.phone.ExpandableIndicator
                      android:id="@+id/expandable_indicator"
@@ -1382,10 +1683,15 @@ index e9d02f89..7aacbaea 100644
              </FrameLayout>
          </LinearLayout>
 diff --git a/packages/SystemUI/res/layout/volume_dialog_row.xml b/packages/SystemUI/res/layout/volume_dialog_row.xml
-index 6128da86..11053f75 100644
+index 6128da86..9b66d3d1 100644
 --- a/packages/SystemUI/res/layout/volume_dialog_row.xml
 +++ b/packages/SystemUI/res/layout/volume_dialog_row.xml
-@@ -36,7 +36,7 @@
+@@ -1,3 +1,4 @@
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2015 The Android Open Source Project
+ 
+@@ -36,7 +37,7 @@
              android:maxLength="10"
              android:maxLines="1"
              android:visibility="gone"
@@ -1394,7 +1700,7 @@ index 6128da86..11053f75 100644
              android:textAppearance="@style/TextAppearance.Volume.Header" />
          <FrameLayout
              android:id="@+id/volume_row_slider_frame"
-@@ -52,6 +52,12 @@
+@@ -52,6 +53,12 @@
                  android:layout_height="match_parent"
                  android:layoutDirection="rtl"
                  android:layout_gravity="center"
@@ -1407,7 +1713,7 @@ index 6128da86..11053f75 100644
                  android:rotation="90" />
          </FrameLayout>
  
-@@ -62,7 +68,7 @@
+@@ -62,7 +69,7 @@
              android:layout_height="@dimen/volume_dialog_tap_target_size"
              android:background="@drawable/ripple_drawable_20dp"
              android:layout_marginBottom="@dimen/volume_dialog_row_margin_bottom"
@@ -1417,10 +1723,16 @@ index 6128da86..11053f75 100644
      </LinearLayout>
  
 diff --git a/packages/SystemUI/res/layout/zen_mode_condition.xml b/packages/SystemUI/res/layout/zen_mode_condition.xml
-index ab52465b..88a7ed97 100644
+index ab52465b..d491a3a7 100644
 --- a/packages/SystemUI/res/layout/zen_mode_condition.xml
 +++ b/packages/SystemUI/res/layout/zen_mode_condition.xml
-@@ -65,7 +65,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2014 The Android Open Source Project
+ 
+@@ -65,7 +66,7 @@
          android:scaleType="center"
          android:layout_toStartOf="@android:id/button2"
          android:contentDescription="@string/accessibility_quick_settings_less_time"
@@ -1429,7 +1741,7 @@ index ab52465b..88a7ed97 100644
          android:src="@drawable/ic_qs_minus" />
  
      <ImageView
-@@ -78,7 +78,7 @@
+@@ -78,7 +79,7 @@
          android:scaleType="center"
          android:layout_centerVertical="true"
          android:contentDescription="@string/accessibility_quick_settings_more_time"
@@ -1439,10 +1751,16 @@ index ab52465b..88a7ed97 100644
  
  </RelativeLayout>
 diff --git a/packages/SystemUI/res/layout/zen_mode_panel.xml b/packages/SystemUI/res/layout/zen_mode_panel.xml
-index 58624135..51b8d043 100644
+index 58624135..e22c8e55 100644
 --- a/packages/SystemUI/res/layout/zen_mode_panel.xml
 +++ b/packages/SystemUI/res/layout/zen_mode_panel.xml
-@@ -25,7 +25,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+      Copyright (C) 2014 The Android Open Source Project
+ 
+@@ -25,7 +26,7 @@
          android:id="@+id/edit_container"
          android:layout_width="match_parent"
          android:layout_height="match_parent"
@@ -1451,7 +1769,7 @@ index 58624135..51b8d043 100644
          android:clipChildren="false"
          android:orientation="vertical">
  
-@@ -129,7 +129,7 @@
+@@ -129,7 +130,7 @@
          android:layout_width="match_parent"
          android:layout_height="match_parent"
          android:layout_gravity="center"
@@ -1460,7 +1778,7 @@ index 58624135..51b8d043 100644
          android:gravity="center"
          android:orientation="vertical">
  
-@@ -138,7 +138,7 @@
+@@ -138,7 +139,7 @@
              android:layout_width="56dp"
              android:layout_height="56dp"
              android:alpha="?android:attr/disabledAlpha"
@@ -1469,7 +1787,7 @@ index 58624135..51b8d043 100644
  
          <TextView
              android:id="@android:id/title"
-@@ -152,7 +152,7 @@
+@@ -152,7 +153,7 @@
          android:id="@+id/auto_rule"
          android:layout_width="match_parent"
          android:layout_height="match_parent"
@@ -1479,10 +1797,16 @@ index 58624135..51b8d043 100644
          android:layout_marginEnd="16dp"
          android:layout_marginTop="16dp"
 diff --git a/packages/SystemUI/res/values-in/cm_strings.xml b/packages/SystemUI/res/values-in/cm_strings.xml
-index 9310ecd5..92b71765 100644
+index 9310ecd5..9e3361b4 100644
 --- a/packages/SystemUI/res/values-in/cm_strings.xml
 +++ b/packages/SystemUI/res/values-in/cm_strings.xml
-@@ -21,6 +21,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /**
+  * Copyright (c) 2015, The CyanogenMod Project
+@@ -21,6 +22,7 @@
      <string name="global_action_restart_system">Sistem</string>
      <string name="global_action_restart_recovery">Recovery</string>
      <string name="global_action_restart_bootloader">Bootloader</string>
@@ -1491,10 +1815,16 @@ index 9310ecd5..92b71765 100644
      <string name="global_action_restart_progress">Memulai ulang\u2026</string>
      <string name="global_action_restart_recovery_progress">Memulai ulang ke mode recovery</string>
 diff --git a/packages/SystemUI/res/values-land/dimens.xml b/packages/SystemUI/res/values-land/dimens.xml
-index c59dbdc3..c6164f49 100644
+index c59dbdc3..37f2fca8 100644
 --- a/packages/SystemUI/res/values-land/dimens.xml
 +++ b/packages/SystemUI/res/values-land/dimens.xml
-@@ -22,18 +22,20 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+  * Copyright (c) 2011, The Android Open Source Project
+  *
+@@ -22,18 +23,20 @@
      <dimen name="docked_divider_handle_width">2dp</dimen>
      <dimen name="docked_divider_handle_height">16dp</dimen>
  
@@ -1520,10 +1850,16 @@ index c59dbdc3..c6164f49 100644
 +    <dimen name="qs_paged_tile_layout_padding_bottom">4dp</dimen>
  </resources>
 diff --git a/packages/SystemUI/res/values-w550dp-land/config.xml b/packages/SystemUI/res/values-w550dp-land/config.xml
-index 16d53176..d18ccc33 100644
+index 16d53176..0b88b9db 100644
 --- a/packages/SystemUI/res/values-w550dp-land/config.xml
 +++ b/packages/SystemUI/res/values-w550dp-land/config.xml
-@@ -24,5 +24,5 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /*
+ ** Copyright 2016, The Android Open Source Project
+@@ -24,5 +25,5 @@
      <!-- Whether QuickSettings is in a phone landscape -->
      <bool name="quick_settings_wide">true</bool>
  
@@ -1531,10 +1867,16 @@ index 16d53176..d18ccc33 100644
 +    <integer name="quick_settings_num_columns">2</integer>
  </resources>
 diff --git a/packages/SystemUI/res/values/cm_strings.xml b/packages/SystemUI/res/values/cm_strings.xml
-index ec1739d0..c5878f5d 100644
+index ec1739d0..bb562a8b 100644
 --- a/packages/SystemUI/res/values/cm_strings.xml
 +++ b/packages/SystemUI/res/values/cm_strings.xml
-@@ -25,6 +25,8 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /**
+  * Copyright (c) 2015, The CyanogenMod Project
+@@ -25,6 +26,8 @@
      <string name="global_action_restart_recovery">Recovery</string>
      <!-- Button to restart the device into bootloader mode, within the Restart Options dialog -->
      <string name="global_action_restart_bootloader">Bootloader</string>
@@ -1544,10 +1886,16 @@ index ec1739d0..c5878f5d 100644
      <string name="global_action_restart_download">Download</string>
  
 diff --git a/packages/SystemUI/res/values/colors.xml b/packages/SystemUI/res/values/colors.xml
-index 07f1ee08..170150a0 100644
+index 07f1ee08..0851e3f8 100644
 --- a/packages/SystemUI/res/values/colors.xml
 +++ b/packages/SystemUI/res/values/colors.xml
-@@ -74,28 +74,28 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /*
+  * Copyright 2010, The Android Open Source Project
+@@ -74,28 +75,28 @@
      <color name="notification_material_background_color">@*android:color/notification_material_background_color</color>
  
      <!-- The color of the material notification background when dimmed -->
@@ -1583,7 +1931,7 @@ index 07f1ee08..170150a0 100644
  
      <color name="assist_orb_color">#ffffff</color>
  
-@@ -166,5 +166,27 @@
+@@ -166,5 +167,27 @@
      <color name="fingerprint_dialog_fingerprint_color">#ff008577</color> <!-- teal -->
  
      <!-- Logout button -->
@@ -1613,10 +1961,16 @@ index 07f1ee08..170150a0 100644
 +    <color name="power_menu_fastboot_fg">#ff0a0a0a</color>
  </resources>
 diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
-index 6ff6e827..195812d6 100644
+index 6ff6e827..480510d9 100644
 --- a/packages/SystemUI/res/values/config.xml
 +++ b/packages/SystemUI/res/values/config.xml
-@@ -108,22 +108,22 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+ /*
+ ** Copyright 2009, The Android Open Source Project
+@@ -108,22 +109,22 @@
      <bool name="quick_settings_wide">false</bool>
  
      <!-- The number of columns in the QuickSettings -->
@@ -1643,7 +1997,7 @@ index 6ff6e827..195812d6 100644
      </string>
  
      <!-- The tiles to display in QuickSettings -->
-@@ -406,7 +406,7 @@
+@@ -406,7 +407,7 @@
      <bool name="config_showNotificationGear">true</bool>
  
      <!-- Whether or not a background should be drawn behind a notification. -->
@@ -1653,10 +2007,16 @@ index 6ff6e827..195812d6 100644
      <!-- Whether or the notifications can be shown and dismissed with a drag. -->
      <bool name="config_enableNotificationShadeDrag">true</bool>
 diff --git a/packages/SystemUI/res/values/dimens.xml b/packages/SystemUI/res/values/dimens.xml
-index a5093520..b69b818e 100644
+index a5093520..7b45d94a 100644
 --- a/packages/SystemUI/res/values/dimens.xml
 +++ b/packages/SystemUI/res/values/dimens.xml
-@@ -108,7 +108,7 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!--
+  * Copyright (c) 2006, The Android Open Source Project
+  *
+@@ -108,7 +109,7 @@
      <dimen name="notification_max_heads_up_height_increased">188dp</dimen>
  
      <!-- Side padding on the lockscreen on the side of notifications -->
@@ -1665,7 +2025,7 @@ index a5093520..b69b818e 100644
  
      <!-- padding between the heads up and the statusbar -->
      <dimen name="heads_up_status_bar_padding">8dp</dimen>
-@@ -299,33 +299,33 @@
+@@ -299,33 +300,33 @@
  
      <dimen name="volume_dialog_panel_transparent_padding">20dp</dimen>
  
@@ -1709,7 +2069,7 @@ index a5093520..b69b818e 100644
  
      <!-- Gravity for the notification panel -->
      <integer name="notification_panel_layout_gravity">0x31</integer><!-- center_horizontal|top -->
-@@ -345,13 +345,14 @@
+@@ -345,13 +346,14 @@
      <!-- The size of the gesture span needed to activate the "pull" notification expansion -->
      <dimen name="pull_span_min">25dp</dimen>
  
@@ -1731,7 +2091,7 @@ index a5093520..b69b818e 100644
      <!-- Width for the spacer, used between QS tiles. -->
      <dimen name="qs_quick_tile_space_width">0dp</dimen>
      <dimen name="qs_quick_tile_padding">12dp</dimen>
-@@ -359,8 +360,8 @@
+@@ -359,8 +361,8 @@
      <dimen name="qs_header_tile_margin_horizontal">0dp</dimen>
      <dimen name="qs_page_indicator_width">16dp</dimen>
      <dimen name="qs_page_indicator_height">8dp</dimen>
@@ -1742,7 +2102,7 @@ index a5093520..b69b818e 100644
      <dimen name="qs_tile_divider_height">1dp</dimen>
      <dimen name="qs_panel_padding">16dp</dimen>
      <dimen name="qs_dual_tile_height">112dp</dimen>
-@@ -424,8 +425,10 @@
+@@ -424,8 +426,10 @@
      <!-- Padding between subtitles and the following text in the QSFooter dialog -->
      <dimen name="qs_footer_dialog_subtitle_padding">20dp</dimen>
  
@@ -1755,7 +2115,7 @@ index a5093520..b69b818e 100644
  
      <!-- Zen mode panel: condition item button padding -->
      <dimen name="zen_mode_condition_detail_button_padding">8dp</dimen>
-@@ -452,7 +455,7 @@
+@@ -452,7 +456,7 @@
      <dimen name="z_distance_between_notifications">0.5dp</dimen>
  
      <!-- The height of the divider between the individual notifications. -->
@@ -1765,10 +2125,16 @@ index a5093520..b69b818e 100644
      <!-- The corner radius of the shadow behind the notification. -->
      <dimen name="notification_shadow_radius">0dp</dimen>
 diff --git a/packages/SystemUI/res/values/styles.xml b/packages/SystemUI/res/values/styles.xml
-index 78fe3788..5fbb1f95 100644
+index 78fe3788..f47f3407 100644
 --- a/packages/SystemUI/res/values/styles.xml
 +++ b/packages/SystemUI/res/values/styles.xml
-@@ -346,6 +346,13 @@
+@@ -1,4 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa) -->
+ <!-- Copyright (C) 2006 The Android Open Source Project
+ 
+      Licensed under the Apache License, Version 2.0 (the "License");
+@@ -346,6 +347,13 @@
          <item name="lightIconTheme">@style/QSIconTheme</item>
          <item name="darkIconTheme">@style/QSIconTheme</item>
          <item name="android:windowIsFloating">true</item>
@@ -1783,10 +2149,17 @@ index 78fe3788..5fbb1f95 100644
  
      <style name="systemui_theme_remote_input" parent="@android:style/Theme.DeviceDefault.Light">
 diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java
-index 40149464..ebef2c40 100644
+index 40149464..f9851996 100644
 --- a/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java
 +++ b/packages/SystemUI/src/com/android/keyguard/KeyguardStatusView.java
-@@ -403,9 +403,9 @@ public class KeyguardStatusView extends GridLayout implements
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2012 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -403,9 +404,9 @@ public class KeyguardStatusView extends GridLayout implements
  
              clockView24 = DateFormat.getBestDateTimePattern(locale, clockView24Skel);
  
@@ -1800,10 +2173,17 @@ index 40149464..ebef2c40 100644
              cacheKey = key;
          }
 diff --git a/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java b/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java
-index 85ce6011..89d989ee 100644
+index 85ce6011..999d3f8f 100644
 --- a/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java
 +++ b/packages/SystemUI/src/com/android/systemui/HardwareUiLayout.java
-@@ -96,8 +96,8 @@ public class HardwareUiLayout extends LinearLayout implements Tunable {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -96,8 +97,8 @@ public class HardwareUiLayout extends LinearLayout implements Tunable {
          mSeparatedViewBackground = new HardwareBgDrawable(mRoundedDivider, !mEdgeBleed,
                  getContext());
          if (mList != null) {
@@ -1814,7 +2194,7 @@ index 85ce6011..89d989ee 100644
              requestLayout();
          }
      }
-@@ -139,9 +139,9 @@ public class HardwareUiLayout extends LinearLayout implements Tunable {
+@@ -139,9 +140,9 @@ public class HardwareUiLayout extends LinearLayout implements Tunable {
          if (mList == null) {
              if (getChildCount() != 0) {
                  mList = getChildAt(0);
@@ -1827,10 +2207,18 @@ index 85ce6011..89d989ee 100644
                  mOldHeight = mList.getMeasuredHeight();
                  updateRotation();
 diff --git a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
-index 2b255f0b..5e57e4cd 100644
+index 2b255f0b..fbd9bdb9 100644
 --- a/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
 +++ b/packages/SystemUI/src/com/android/systemui/globalactions/GlobalActionsDialog.java
-@@ -423,10 +423,11 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
+@@ -2,6 +2,7 @@
+  * Copyright (C) 2017 The Android Open Source Project
+  * Copyright (C) 2010-2015 CyanogenMod Project
+  * Copyright (C) 2017-2019 The LineageOS Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -423,10 +424,11 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
  
          mItems = new ArrayList<Action>();
  
@@ -1843,7 +2231,7 @@ index 2b255f0b..5e57e4cd 100644
          }
  
          ArraySet<String> addedKeys = new ArraySet<String>();
-@@ -702,6 +703,28 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
+@@ -702,6 +704,28 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
          }
      }
  
@@ -1872,7 +2260,7 @@ index 2b255f0b..5e57e4cd 100644
      private final class RestartDownloadAction extends SinglePressAction {
          private RestartDownloadAction() {
              super(com.android.systemui.R.drawable.ic_lock_restart_bootloader,
-@@ -1168,9 +1191,19 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
+@@ -1168,9 +1192,19 @@ class GlobalActionsDialog implements DialogInterface.OnDismissListener,
          public View getView(int position, View convertView, ViewGroup parent) {
              Action action = getItem(position);
              View view = action.create(mContext, convertView, parent, LayoutInflater.from(mContext));
@@ -1896,10 +2284,17 @@ index 2b255f0b..5e57e4cd 100644
              return view;
          }
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java b/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java
-index aa2f8d17..e84a8482 100644
+index aa2f8d17..a17cfba5 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/PageIndicator.java
-@@ -52,10 +52,7 @@ public class PageIndicator extends ViewGroup {
+@@ -1,3 +1,6 @@
++/*
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
++ */
+ package com.android.systemui.qs;
+ 
+ import android.content.Context;
+@@ -52,10 +55,7 @@ public class PageIndicator extends ViewGroup {
          while (numPages < getChildCount()) {
              removeViewAt(getChildCount() - 1);
          }
@@ -1912,10 +2307,17 @@ index aa2f8d17..e84a8482 100644
              ImageView v = new ImageView(mContext);
              v.setImageResource(R.drawable.minor_a_b);
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
-index 9feb0fc3..3cbd7d16 100644
+index 9feb0fc3..7de59cf8 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/QuickQSPanel.java
-@@ -149,7 +149,7 @@ public class QuickQSPanel extends QSPanel {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2015 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -149,7 +150,7 @@ public class QuickQSPanel extends QSPanel {
      };
  
      public static int getNumQuickTiles(Context context) {
@@ -1925,10 +2327,17 @@ index 9feb0fc3..3cbd7d16 100644
  
      void setDisabledByPolicy(boolean disabled) {
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java b/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
-index 6e22e2ea..73573694 100644
+index 6e22e2ea..64c0608d 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/QuickStatusBarHeader.java
-@@ -261,11 +261,8 @@ public class QuickStatusBarHeader extends RelativeLayout implements
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -261,11 +262,8 @@ public class QuickStatusBarHeader extends RelativeLayout implements
          super.onConfigurationChanged(newConfig);
          updateResources();
  
@@ -1943,10 +2352,17 @@ index 6e22e2ea..73573694 100644
  
      @Override
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
-index bfa54820..bccde516 100644
+index bfa54820..255b4cd5 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/customize/QSCustomizer.java
-@@ -102,7 +102,7 @@ public class QSCustomizer extends LinearLayout implements OnMenuItemClickListene
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2015 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -102,7 +103,7 @@ public class QSCustomizer extends LinearLayout implements OnMenuItemClickListene
          mToolbar.getMenu().add(Menu.NONE, MENU_RESET, 0,
                  mContext.getString(com.android.internal.R.string.reset));
          mToolbar.setTitle(R.string.qs_edit);
@@ -1955,7 +2371,7 @@ index bfa54820..bccde516 100644
          mToolbar.setTitleTextColor(accentColor);
          mToolbar.getNavigationIcon().setTint(accentColor);
          mToolbar.getOverflowIcon().setTint(accentColor);
-@@ -111,7 +111,7 @@ public class QSCustomizer extends LinearLayout implements OnMenuItemClickListene
+@@ -111,7 +112,7 @@ public class QSCustomizer extends LinearLayout implements OnMenuItemClickListene
          mTileQueryHelper = new TileQueryHelper(context, mTileAdapter);
          mRecyclerView.setAdapter(mTileAdapter);
          mTileAdapter.getItemTouchHelper().attachToRecyclerView(mRecyclerView);
@@ -1965,10 +2381,17 @@ index bfa54820..bccde516 100644
          mRecyclerView.setLayoutManager(layout);
          mRecyclerView.addItemDecoration(mTileAdapter.getItemDecoration());
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java b/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
-index d5630acd..772df790 100644
+index d5630acd..e19cfc6e 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/customize/TileAdapter.java
-@@ -488,7 +488,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2016 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -488,7 +489,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
          @Override
          public int getSpanSize(int position) {
              final int type = getItemViewType(position);
@@ -1977,7 +2400,7 @@ index d5630acd..772df790 100644
          }
      };
  
-@@ -496,10 +496,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
+@@ -496,10 +497,7 @@ public class TileAdapter extends RecyclerView.Adapter<Holder> implements TileSta
          private final ColorDrawable mDrawable;
  
          private TileItemDecoration(Context context) {
@@ -1990,10 +2413,18 @@ index d5630acd..772df790 100644
  
  
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
-index 88e839e4..85c137cd 100644
+index 88e839e4..4c49d01c 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSFactoryImpl.java
-@@ -43,6 +43,7 @@ import com.android.systemui.qs.tiles.LiveDisplayTile;
+@@ -1,6 +1,7 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
+  * Copyright (C) 2017-2018 The LineageOS Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use mHost file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -43,6 +44,7 @@ import com.android.systemui.qs.tiles.LiveDisplayTile;
  import com.android.systemui.qs.tiles.LocationTile;
  import com.android.systemui.qs.tiles.NfcTile;
  import com.android.systemui.qs.tiles.NightDisplayTile;
@@ -2001,7 +2432,7 @@ index 88e839e4..85c137cd 100644
  import com.android.systemui.qs.tiles.ProfilesTile;
  import com.android.systemui.qs.tiles.ReadingModeTile;
  import com.android.systemui.qs.tiles.RotationLockTile;
-@@ -130,6 +131,8 @@ public class QSFactoryImpl implements QSFactory {
+@@ -130,6 +132,8 @@ public class QSFactoryImpl implements QSFactory {
                  return new UsbTetherTile(mHost);
              case "volume_panel":
                  return new VolumeTile(mHost);
@@ -2011,10 +2442,17 @@ index 88e839e4..85c137cd 100644
  
          // Intent tiles.
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
-index e7e756f8..92e3f168 100644
+index e7e756f8..a61a1fbc 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSIconViewImpl.java
-@@ -73,15 +73,16 @@ public class QSIconViewImpl extends QSIconView {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -73,15 +74,16 @@ public class QSIconViewImpl extends QSIconView {
          final int w = MeasureSpec.getSize(widthMeasureSpec);
          final int iconSpec = exactly(mIconSizePx);
          mIcon.measure(MeasureSpec.makeMeasureSpec(w, getIconMeasureMode()), iconSpec);
@@ -2035,10 +2473,17 @@ index e7e756f8..92e3f168 100644
  
      public void setIcon(QSTile.State state) {
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
-index ac111ee6..fe67734c 100644
+index ac111ee6..e50371ea 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileBaseView.java
-@@ -47,7 +47,7 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -47,7 +48,7 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
  
      private static final String TAG = "QSTileBaseView";
      private final H mHandler = new H();
@@ -2047,7 +2492,7 @@ index ac111ee6..fe67734c 100644
      protected QSIconView mIcon;
      protected RippleDrawable mRipple;
      private Drawable mTileBackground;
-@@ -56,7 +56,7 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+@@ -56,7 +57,7 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
      private boolean mCollapsedView;
      private boolean mClicked;
  
@@ -2056,7 +2501,7 @@ index ac111ee6..fe67734c 100644
      private final int mColorActive;
      private final int mColorInactive;
      private final int mColorDisabled;
-@@ -81,8 +81,8 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+@@ -81,8 +82,8 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
          mIconFrame.addView(mBg);
          mIcon = icon;
          FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
@@ -2067,7 +2512,7 @@ index ac111ee6..fe67734c 100644
          mIconFrame.addView(mIcon, params);
          mIconFrame.setClipChildren(false);
          mIconFrame.setClipToPadding(false);
-@@ -94,10 +94,9 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+@@ -94,10 +95,9 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
          setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
          setBackground(mTileBackground);
  
@@ -2081,7 +2526,7 @@ index ac111ee6..fe67734c 100644
  
          setPadding(0, 0, 0, 0);
          setClipChildren(false);
-@@ -210,11 +209,12 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
+@@ -210,11 +210,12 @@ public class QSTileBaseView extends com.android.systemui.plugins.qs.QSTileView {
          return true;
      }
  
@@ -2096,10 +2541,17 @@ index ac111ee6..fe67734c 100644
                  return mColorDisabled;
              default:
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java
-index 022a2b4a..325e9027 100644
+index 022a2b4a..95d567e1 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileImpl.java
-@@ -43,6 +43,7 @@ import com.android.settingslib.RestrictedLockUtils;
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -43,6 +44,7 @@ import com.android.settingslib.RestrictedLockUtils;
  import com.android.settingslib.Utils;
  import com.android.systemui.Dependency;
  import com.android.systemui.Prefs;
@@ -2107,7 +2559,7 @@ index 022a2b4a..325e9027 100644
  import com.android.systemui.plugins.ActivityStarter;
  import com.android.systemui.plugins.qs.DetailAdapter;
  import com.android.systemui.plugins.qs.QSIconView;
-@@ -377,12 +378,11 @@ public abstract class QSTileImpl<TState extends State> implements QSTile {
+@@ -377,12 +379,11 @@ public abstract class QSTileImpl<TState extends State> implements QSTile {
      public static int getColorForState(Context context, int state) {
          switch (state) {
              case Tile.STATE_UNAVAILABLE:
@@ -2124,10 +2576,17 @@ index 022a2b4a..325e9027 100644
                  Log.e("QSTile", "Invalid state " + state);
                  return 0;
 diff --git a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
-index 5157534c..428485a6 100644
+index 5157534c..8a91f4f6 100644
 --- a/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
 +++ b/packages/SystemUI/src/com/android/systemui/qs/tileimpl/QSTileView.java
-@@ -15,7 +15,9 @@
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2017 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+  * except in compliance with the License. You may obtain a copy of the License at
+@@ -15,7 +16,9 @@
  package com.android.systemui.qs.tileimpl;
  
  import android.content.Context;
@@ -2137,7 +2596,7 @@ index 5157534c..428485a6 100644
  import android.service.quicksettings.Tile;
  import android.text.SpannableStringBuilder;
  import android.text.TextUtils;
-@@ -46,6 +48,7 @@ public class QSTileView extends QSTileBaseView {
+@@ -46,6 +49,7 @@ public class QSTileView extends QSTileBaseView {
      private ViewGroup mLabelContainer;
      private View mExpandIndicator;
      private View mExpandSpace;
@@ -2145,7 +2604,7 @@ index 5157534c..428485a6 100644
  
      public QSTileView(Context context, QSIconView icon) {
          this(context, icon, false);
-@@ -60,8 +63,39 @@ public class QSTileView extends QSTileBaseView {
+@@ -60,8 +64,39 @@ public class QSTileView extends QSTileBaseView {
          setClickable(true);
          setId(View.generateViewId());
          createLabel();
@@ -2187,7 +2646,7 @@ index 5157534c..428485a6 100644
      }
  
      TextView getLabel() {
-@@ -135,10 +169,33 @@ public class QSTileView extends QSTileBaseView {
+@@ -135,10 +170,33 @@ public class QSTileView extends QSTileBaseView {
              mLabelContainer.setLongClickable(dualTarget);
              mLabelContainer.setBackground(dualTarget ? newTileBackground() : null);
          }
@@ -2222,10 +2681,17 @@ index 5157534c..428485a6 100644
      public void init(OnClickListener click, OnClickListener secondaryClick,
              OnLongClickListener longClick) {
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java b/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java
-index 6a387971..d159aa53 100644
+index 6a387971..0486b936 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/ActivatableNotificationView.java
-@@ -460,17 +460,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2014 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -460,17 +461,7 @@ public abstract class ActivatableNotificationView extends ExpandableOutlineView
      }
  
      private void updateOutlineAlpha() {
@@ -2245,10 +2711,17 @@ index 6a387971..d159aa53 100644
  
      public void setNormalBackgroundVisibilityAmount(float normalBackgroundVisibilityAmount) {
 diff --git a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-index 675793bc..12b6320c 100644
+index 675793bc..6d505640 100644
 --- a/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
-@@ -59,6 +59,10 @@ import android.os.VibrationEffect;
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2015 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -59,6 +60,10 @@ import android.os.VibrationEffect;
  import android.provider.Settings;
  import android.provider.Settings.Global;
  import android.text.InputFilter;
@@ -2259,7 +2732,7 @@ index 675793bc..12b6320c 100644
  import android.util.Log;
  import android.util.Slog;
  import android.util.SparseBooleanArray;
-@@ -76,6 +80,7 @@ import android.view.accessibility.AccessibilityEvent;
+@@ -76,6 +81,7 @@ import android.view.accessibility.AccessibilityEvent;
  import android.view.accessibility.AccessibilityManager.AccessibilityServicesStateChangeListener;
  import android.view.accessibility.AccessibilityNodeInfo;
  import android.view.animation.DecelerateInterpolator;
@@ -2267,7 +2740,7 @@ index 675793bc..12b6320c 100644
  import android.widget.FrameLayout;
  import android.widget.ImageButton;
  import android.widget.LinearLayout;
-@@ -225,11 +230,15 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -225,11 +231,15 @@ public class VolumeDialogImpl implements VolumeDialog {
          mDialog.setOnShowListener(dialog -> {
              if (!isLandscape()) mDialogView.setTranslationX(getAnimatorX());
              mDialogView.setAlpha(0);
@@ -2284,7 +2757,7 @@ index 675793bc..12b6320c 100644
                      .withEndAction(() -> {
                          if (!Prefs.getBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, false)) {
                              mRingerIcon.postOnAnimationDelayed(mSinglePress, 1500);
-@@ -246,11 +255,10 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -246,11 +256,10 @@ public class VolumeDialogImpl implements VolumeDialog {
              return true;
          });
  
@@ -2300,7 +2773,7 @@ index 675793bc..12b6320c 100644
  
          mDialogRowsView = mDialog.findViewById(R.id.volume_dialog_rows);
          mRinger = mDialog.findViewById(R.id.ringer);
-@@ -258,12 +266,15 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -258,12 +267,15 @@ public class VolumeDialogImpl implements VolumeDialog {
          mZenIcon = mRinger.findViewById(R.id.dnd_icon);
          mExpandRowsView = mDialog.findViewById(R.id.expandable_indicator_container);
          mExpandRows = mDialog.findViewById(R.id.expandable_indicator);
@@ -2316,7 +2789,7 @@ index 675793bc..12b6320c 100644
              ((FrameLayout.LayoutParams) mExpandRows.getLayoutParams()).gravity = Gravity.LEFT;
              mExpandRows.setRotation(-90);
          }
-@@ -508,6 +519,9 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -508,6 +520,9 @@ public class VolumeDialogImpl implements VolumeDialog {
              return true;
          });
          mExpandRows.setOnClickListener(v -> {
@@ -2326,7 +2799,7 @@ index 675793bc..12b6320c 100644
              if (!mExpanded) {
                  addRow(AudioManager.STREAM_RING, R.drawable.ic_volume_ringer,
                          R.drawable.ic_volume_ringer_mute, true, false);
-@@ -515,14 +529,85 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -515,14 +530,85 @@ public class VolumeDialogImpl implements VolumeDialog {
                          R.drawable.ic_volume_alarm_mute, true, false);
                  updateAllActiveRows();
                  mExpanded = true;
@@ -2414,7 +2887,7 @@ index 675793bc..12b6320c 100644
      public void initRingerH() {
          mRingerIcon.setOnClickListener(v -> {
              Prefs.putBoolean(mContext, Prefs.Key.TOUCHED_RINGER_TOGGLE, true);
-@@ -679,6 +764,7 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -679,6 +765,7 @@ public class VolumeDialogImpl implements VolumeDialog {
                      mDialog.dismiss();
                      cleanExpandedRows();
                      mExpanded = false;
@@ -2422,7 +2895,7 @@ index 675793bc..12b6320c 100644
                      mExpandRows.setExpanded(mExpanded);
                  }, 50));
          if (!isLandscape()) animator.translationX(getAnimatorX());
-@@ -1031,10 +1117,12 @@ public class VolumeDialogImpl implements VolumeDialog {
+@@ -1031,10 +1118,12 @@ public class VolumeDialogImpl implements VolumeDialog {
          final int alpha = useActiveColoring ? mActiveAlpha : mInactiveAlpha;
          if (tint == row.cachedTint) return;
          row.slider.setProgressTintList(tint);
@@ -2439,10 +2912,17 @@ index 675793bc..12b6320c 100644
          row.cachedTint = tint;
      }
 diff --git a/services/core/java/com/android/server/pm/PackageManagerService.java b/services/core/java/com/android/server/pm/PackageManagerService.java
-index 63bff111..c79be297 100644
+index 63bff111..8de6db9c 100644
 --- a/services/core/java/com/android/server/pm/PackageManagerService.java
 +++ b/services/core/java/com/android/server/pm/PackageManagerService.java
-@@ -4117,8 +4117,9 @@ public class PackageManagerService extends IPackageManager.Stub
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2006 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -4117,8 +4118,9 @@ public class PackageManagerService extends IPackageManager.Stub
                  });
              }
  
@@ -2454,7 +2934,7 @@ index 63bff111..c79be297 100644
  
              if (packageInfo == null) {
                  return null;
-@@ -4169,6 +4170,24 @@ public class PackageManagerService extends IPackageManager.Stub
+@@ -4169,6 +4171,24 @@ public class PackageManagerService extends IPackageManager.Stub
          }
      }
  
@@ -2480,10 +2960,17 @@ index 63bff111..c79be297 100644
      public void checkPackageStartable(String packageName, int userId) {
          final int callingUid = Binder.getCallingUid();
 diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-index ef8fb37a..4c14e62d 100644
+index ef8fb37a..c9ad0986 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
 +++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
-@@ -2511,6 +2511,57 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2006 The Android Open Source Project
++ * Copyright (C) 2026 FioRed OS - Modified by Fioren (Leshoraa)
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -2511,6 +2512,57 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                  });
          mImmersiveModeConfirmation = new ImmersiveModeConfirmation(mContext);
          mWindowManagerFuncs.registerPointerEventListener(mSystemGestures);
@@ -2541,7 +3028,7 @@ index ef8fb37a..4c14e62d 100644
  
          mVibrator = (Vibrator)context.getSystemService(Context.VIBRATOR_SERVICE);
          mLongPressVibePattern = getLongIntArray(mContext.getResources(),
-@@ -2838,7 +2889,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+@@ -2838,7 +2890,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
              }
  
              mTorchLongPressPowerEnabled = LineageSettings.System.getIntForUser(
