@@ -235,7 +235,7 @@ index 25ced4f..433433a 100644
      write /sys/devices/system/cpu/cpufreq/interactive/timer_slack 80000
  
 diff --git a/prebuilt/SpectrumSuper/init.spectrum.sh b/prebuilt/SpectrumSuper/init.spectrum.sh
-index 9634e3e..4ebfa1e 100644
+index 9634e3e..8ba42af 100644
 --- a/prebuilt/SpectrumSuper/init.spectrum.sh
 +++ b/prebuilt/SpectrumSuper/init.spectrum.sh
 @@ -1,4 +1,5 @@
@@ -250,7 +250,9 @@ index 9634e3e..4ebfa1e 100644
  fi
 +
 +# Enable 1.5GB LZ4 ZRAM (4 streams) & VM/LMK tuning
-+if ! grep -q zram0 /proc/swaps; then
++ZRAM_SIZE=$(cat /sys/block/zram0/disksize 2>/dev/null)
++if ! grep -q zram0 /proc/swaps || [ "$ZRAM_SIZE" != "1610612736" ]; then
++    /system/bin/swapoff /dev/block/zram0 2>/dev/null
 +    echo 1 > /sys/block/zram0/reset
 +    echo 4 > /sys/block/zram0/max_comp_streams
 +    echo lz4 > /sys/block/zram0/comp_algorithm
@@ -313,13 +315,11 @@ index 9634e3e..4ebfa1e 100644
 +done
 +
 +# Fast Deep Doze (6m) & disable background Wi-Fi/BLE scan wakeups
-+if [ "$(settings get global device_idle_constants 2>/dev/null)" = "null" ]; then
-+    settings put global device_idle_constants "inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=0,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=3600000,max_idle_to=21600000" 2>/dev/null
-+    settings put global wifi_scan_always_enabled 0 2>/dev/null
-+    settings put global ble_scan_always_enabled 0 2>/dev/null
-+    settings put global wifi_wakeup_enabled 0 2>/dev/null
-+    settings put global wifi_networks_available_notification_on 0 2>/dev/null
-+fi
++settings put global device_idle_constants "inactive_to=300000,sensing_to=0,locating_to=0,location_accuracy=20.0,motion_inactive_to=0,idle_after_inactive_to=0,idle_pending_to=60000,max_idle_pending_to=120000,idle_to=3600000,max_idle_to=21600000" 2>/dev/null
++settings put global wifi_scan_always_enabled 0 2>/dev/null
++settings put global ble_scan_always_enabled 0 2>/dev/null
++settings put global wifi_wakeup_enabled 0 2>/dev/null
++settings put global wifi_networks_available_notification_on 0 2>/dev/null
 diff --git a/props.mk b/props.mk
 index c299f04..3712ceb 100644
 --- a/props.mk
