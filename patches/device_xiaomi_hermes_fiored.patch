@@ -235,7 +235,7 @@ index 25ced4f..433433a 100644
      write /sys/devices/system/cpu/cpufreq/interactive/timer_slack 80000
  
 diff --git a/prebuilt/SpectrumSuper/init.spectrum.sh b/prebuilt/SpectrumSuper/init.spectrum.sh
-index 9634e3e..2d4c610 100644
+index 9634e3e..4ebfa1e 100644
 --- a/prebuilt/SpectrumSuper/init.spectrum.sh
 +++ b/prebuilt/SpectrumSuper/init.spectrum.sh
 @@ -1,4 +1,5 @@
@@ -244,7 +244,7 @@ index 9634e3e..2d4c610 100644
  # SPECTRUM KERNEL MANAGER
  # Profile initialization script by ibilux
  
-@@ -11,3 +12,80 @@ else
+@@ -11,3 +12,75 @@ else
      # Apply profile
      setprop persist.spectrum.profile $SpectrumProfile
  fi
@@ -311,11 +311,6 @@ index 9634e3e..2d4c610 100644
 +        echo 0 > "$block/queue/add_random" 2>/dev/null
 +    fi
 +done
-+
-+# Enable native Double-Tap to Wake (DT2W)
-+if [ -f /sys/android_touch/doubletap2wake ]; then
-+    echo 1 > /sys/android_touch/doubletap2wake 2>/dev/null
-+fi
 +
 +# Fast Deep Doze (6m) & disable background Wi-Fi/BLE scan wakeups
 +if [ "$(settings get global device_idle_constants 2>/dev/null)" = "null" ]; then
